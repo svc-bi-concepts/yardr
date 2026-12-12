@@ -289,7 +289,13 @@ not there. The mail the yard sent the operator for the run names its id.`,
 // writeDelegation prints a record as yardr delegation show reads it.
 func writeDelegation(w io.Writer, rec *store.Delegation) {
 	fmt.Fprintf(w, "record %d: %s for %s, %s\n", rec.ID, rec.Yardmaster, rec.For, rec.At.Local().Format("2006-01-02 15:04"))
-	fmt.Fprintf(w, "on mail %d from %s\n", rec.Mail, rec.For)
+	if rec.Mail == 0 {
+		// A standing run cites no mail: the yardmaster ran it on its own
+		// initiative (yardmaster_delegation standing).
+		fmt.Fprintf(w, "standing run for %s, no mail cited\n", rec.For)
+	} else {
+		fmt.Fprintf(w, "on mail %d from %s\n", rec.Mail, rec.For)
+	}
 	fmt.Fprintf(w, "changed: %s\n", rec.Of)
 	fmt.Fprintf(w, "ran: %s\n", or(rec.Command, "(no command words were sent)"))
 	for _, ch := range rec.Changes {

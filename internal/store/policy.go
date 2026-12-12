@@ -207,6 +207,7 @@ type Object struct {
 	// Delegate marks a deed the yardmaster may do for an operator on
 	// their cited mail, where the rule is delegable (delegation.go).
 	Delegate bool
+	Standing bool
 
 	// The move the core's ActMoveOut reads the calling session from.
 	exp Expect
@@ -287,18 +288,17 @@ func init() {
 		ActGiveHarnessKey, ActGiveCrewCredential, ActGiveHookSecret, ActAllowThreads, ActRemoveTimer,
 		ActConnectEdge, ActDisconnectEdge, ActNameUpgradeDepot, ActInstallRelease, ActListAllTimers, ActDeleteYardHome,
 	} {
-		coreRules[act] = packable(ruleOperator)
+		coreRules[act] = packable(standable(ruleOperator))
 	}
 	for _, act := range []Action{ActEnableCrew, ActRestartCrew, ActRemoveFlow, ActRemoveGroup, ActRemoveRoute} {
 		coreRules[act] = ruleOperatorOrYardmaster
 	}
-	// The operator's, with the delegated leg beside it for the deeds a
-	// site marks Delegate (delegation.go).
+	// The operator's, with the delegated and standing legs beside it.
 	for _, act := range []Action{ActChangeCrew, ActChangeGroup, ActChangeDepotTest, ActChangeDepotBase, ActAddHook, ActApplyPack} {
-		coreRules[act] = delegable(ruleOperator)
+		coreRules[act] = delegable(standable(ruleOperator))
 	}
 	for _, act := range []Action{ActAddSource, ActSetSourceKey, ActRemoveSource, ActIgnoreSender, ActUnignoreSender, ActGrantSource, ActAnswerSourceLogin} {
-		coreRules[act] = packable(maySource)
+		coreRules[act] = packable(standable(maySource))
 	}
 	for act, r := range map[Action]rule{
 		ActAddDevice:         mayAddDevice,

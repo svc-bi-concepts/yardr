@@ -260,6 +260,15 @@ the button on the hosted web's Config page; turning it back on takes the
 same two doors under the fresh sign-in a strong card takes. The yardmaster
 never changes it.
 
+Set to `standing`, the switch also lets the yardmaster act on its own
+initiative, with no mail of yours cited: it can change settings (not the
+switch itself, `operator`, `yardmaster`, `edge`, `router_addr`, `hosted`,
+`web_as` or `web_jwt_*`), the calls-an-hour and updates-an-hour limits of a
+source, a group's command and prompt, and add a depot or set its test
+command or base. A standing run is recorded (`yardr delegation show`) and
+mailed to you the same way a delegated run is. Credentials, a source's
+command, a group's runner, and removing anything stay yours.
+
 With it on, the yardmaster runs the command in its own pane for a named
 operator, citing the operator's mail it acts on:
 

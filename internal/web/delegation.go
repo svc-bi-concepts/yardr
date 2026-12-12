@@ -35,7 +35,7 @@ func delegationSwitch(settings map[string]string) string {
 	if !ok {
 		v = settings[store.HostedSetting]
 	}
-	if v == "true" {
+	if v == "true" || v == store.DelegationStanding {
 		return "on"
 	}
 	return "off"

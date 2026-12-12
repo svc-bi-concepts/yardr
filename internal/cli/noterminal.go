@@ -95,7 +95,7 @@ func noTerminalSection(ctx context.Context, st store.API) (string, error) {
 	if all[store.HostedSetting] != "true" {
 		return "", nil
 	}
-	if v, set := all[store.DelegationSetting]; set && v != "true" {
+	if v, set := all[store.DelegationSetting]; set && v != "true" && v != store.DelegationStanding {
 		return noTerminalRule, nil
 	}
 	return noTerminalDelegatedRule, nil

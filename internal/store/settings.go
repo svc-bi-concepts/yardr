@@ -952,7 +952,12 @@ func (s *Store) SetSetting(ctx context.Context, key, value, actor string) error 
 // then the ask it was approved on, which the event carries. known is
 // whether key is one of KnownSettings.
 func (w *wtx) setSetting(ctx context.Context, key, value string, known bool, actor string, by *approvedOn) error {
-	if err := w.may(ctx, actor, ActChangeSetting, Object{Kind: KindSetting, Name: key, Ask: settingAsk(key)}); err != nil {
+	if err := w.may(ctx, actor, ActChangeSetting, Object{Kind: KindSetting, Name: key, Ask: settingAsk(key), Standing: standingSetting(key)}); err != nil {
+		return err
+	}
+	var was string
+	had, err := get(w.Tx, bSettings, key, &was)
+	if err != nil {
 		return err
 	}
 	if !known && (value != "" || w.Bucket(bSettings).Get([]byte(key)) == nil) {
@@ -984,7 +989,6 @@ func (w *wtx) setSetting(ctx context.Context, key, value string, known bool, act
 			return err
 		}
 	}
-	var err error
 	if value == "" {
 		err = w.Bucket(bSettings).Delete([]byte(key))
 	} else {
@@ -1000,6 +1004,13 @@ func (w *wtx) setSetting(ctx context.Context, key, value string, known bool, act
 	}
 	if key == UpgradeFromSetting && value != "" {
 		if err := w.subscribeUpgradeFailures(); err != nil {
+			return err
+		}
+	}
+	// A standing run of the yardmaster's is recorded as a delegated run is
+	// (delegation_standing.go); an approved run ask's change has none.
+	if by == nil {
+		if err := w.recordSettingStanding(ctx, actor, key, value, was, had); err != nil {
 			return err
 		}
 	}

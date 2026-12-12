@@ -50,7 +50,7 @@ func (s *Store) SetGroup(ctx context.Context, name string, e GroupEdit, actor st
 		if err != nil {
 			return err
 		}
-		d, err := w.delegated(ctx, resolved)
+		d, err := w.runCall(ctx, resolved)
 		if err != nil {
 			return err
 		}

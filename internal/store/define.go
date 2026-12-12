@@ -36,7 +36,7 @@ func checkGroupDefine(ctx context.Context, w *wtx, old, want Group, actor string
 		if had == has && reflect.DeepEqual(was, is) {
 			continue
 		}
-		if err := w.may(ctx, actor, ActChangeGroup, Object{Kind: KindGroup, Name: want.Name, Does: fmt.Sprintf("change %s on group %s", key, want.Name), Ask: Alone, Delegate: groupDelegates[key]}); err != nil {
+		if err := w.may(ctx, actor, ActChangeGroup, Object{Kind: KindGroup, Name: want.Name, Does: fmt.Sprintf("change %s on group %s", key, want.Name), Ask: Alone, Delegate: groupDelegates[key], Standing: standingGroup(key)}); err != nil {
 			return err
 		}
 	}
