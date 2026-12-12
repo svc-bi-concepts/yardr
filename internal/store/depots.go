@@ -118,7 +118,7 @@ func (s *Store) PutDepot(ctx context.Context, r Depot, actor string) error {
 		if err != nil {
 			return err
 		}
-		d, err := w.delegated(ctx, resolved)
+		d, err := w.runCall(ctx, resolved)
 		if err != nil {
 			return err
 		}
@@ -163,12 +163,12 @@ func (w *wtx) putDepot(ctx context.Context, r Depot, actor string, by *approvedO
 			}
 		}
 		if r.Test != was.Test {
-			if err := w.may(ctx, actor, ActChangeDepotTest, Object{Kind: KindDepot, Name: r.Name, Ask: Askable, Delegate: r.Test != ""}); err != nil {
+			if err := w.may(ctx, actor, ActChangeDepotTest, Object{Kind: KindDepot, Name: r.Name, Ask: Askable, Delegate: r.Test != "", Standing: r.Test != ""}); err != nil {
 				return err
 			}
 		}
 		if r.Base != was.Base {
-			if err := w.may(ctx, actor, ActChangeDepotBase, Object{Kind: KindDepot, Name: r.Name, Ask: Askable, Delegate: true}); err != nil {
+			if err := w.may(ctx, actor, ActChangeDepotBase, Object{Kind: KindDepot, Name: r.Name, Ask: Askable, Delegate: true, Standing: true}); err != nil {
 				return err
 			}
 		}
@@ -179,7 +179,7 @@ func (w *wtx) putDepot(ctx context.Context, r Depot, actor string, by *approvedO
 		}
 	}
 	if !had && r.Test != "" {
-		if err := w.may(ctx, actor, ActChangeDepotTest, Object{Kind: KindDepot, Name: r.Name, Ask: Alone}); err != nil {
+		if err := w.may(ctx, actor, ActChangeDepotTest, Object{Kind: KindDepot, Name: r.Name, Ask: Alone, Standing: true}); err != nil {
 			return err
 		}
 	}

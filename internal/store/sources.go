@@ -432,6 +432,12 @@ func (w *wtx) setSource(ctx context.Context, name, key, value string, perHour in
 			return nil, err
 		}
 	}
+	// The limit as the source stands before this write, for a standing
+	// run's record (recordSourceLimitStanding).
+	was := src.CallsPerHour
+	if key == SourceUpdatesPerHour {
+		was = src.UpdatesPerHour
+	}
 	switch key {
 	case SourceEnvFile:
 		src.EnvFile = value
@@ -458,6 +464,17 @@ func (w *wtx) setSource(ctx context.Context, name, key, value string, perHour in
 	if err := put(w.Tx, bSources, name, src); err != nil {
 		return nil, err
 	}
+	if by == nil {
+		d, err := standingIn(ctx, w.Tx, actor)
+		if err != nil {
+			return nil, err
+		}
+		if d != nil {
+			if err := w.recordSourceLimitStanding(d, name, key, value, was); err != nil {
+				return nil, err
+			}
+		}
+	}
 	data := map[string]any{"source": name, key: value}
 	if by != nil {
 		data["approved"] = by
@@ -469,7 +486,8 @@ func (w *wtx) setSource(ctx context.Context, name, key, value string, perHour in
 // ask uses the same permission and existence check for both its asker
 // and the operator it would run as.
 func (w *wtx) sourceSetCheck(ctx context.Context, name, key, actor string) (*Source, error) {
-	if err := w.may(ctx, actor, ActSetSourceKey, Object{Kind: KindSource, Name: name, Ask: sourceSetAsk(key)}); err != nil {
+	standing := key == SourceCallsPerHour || key == SourceUpdatesPerHour
+	if err := w.may(ctx, actor, ActSetSourceKey, Object{Kind: KindSource, Name: name, Ask: sourceSetAsk(key), Standing: standing}); err != nil {
 		return nil, err
 	}
 	src := new(Source)

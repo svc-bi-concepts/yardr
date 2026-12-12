@@ -40,20 +40,30 @@ const DelegationSetting = "yardmaster_delegation"
 var yardmasterDelegation = Setting{Key: DelegationSetting, Help: "whether the yardmaster may run an operator's defining commands for them on that operator's own mail to it, " +
 	"each recorded (yardr delegation show) and mailed to the operator in the write that runs it (true), or not (false): group add and group set of kind, model, dir, worktrees and preset args, " +
 	"crew set of the same for a member other than the yardmaster, depot test and depot base, user set notify=, and hook add in its safe shape. " +
+	"standing (set by the operator once per yard) adds, on the yardmaster's own initiative and with no mail cited: settings set (not this switch, operator, yardmaster, edge, router_addr, hosted, telemetry, web_as or web_jwt_*), " +
+	"source set of calls_per_hour and updates_per_hour, group add and group set of cmd and prompt beside the keys above, and depot add and depot test and base; each run is recorded and mailed to the operator the same way. " +
 	"Unset, it reads as hosted does: on for a hosted yard, off for one you run yourself. An operator turns it off or on with a run ask " +
 	"(yardr bead ask --run \"settings set yardmaster_delegation false\"), or on the hosted web's Config page; the yardmaster never changes it",
 	Check: func(v string) error {
-		if v != "true" && v != "false" {
-			return fmt.Errorf("%s %q: true or false", DelegationSetting, v)
+		if v != "true" && v != "false" && v != DelegationStanding {
+			return fmt.Errorf("%s %q: true, false or %s", DelegationSetting, v, DelegationStanding)
 		}
 		return nil
 	}}
+
+// DelegationStanding is the switch's value that also lets the yardmaster
+// run the standing deeds (standable) on its own initiative. It is on as
+// "true" is: every delegated run is open to it too.
+const DelegationStanding = "standing"
+
+// delegationValueOn says whether a switch value turns the delegated leg on.
+func delegationValueOn(v string) bool { return v == "true" || v == DelegationStanding }
 
 // delegationOn reads the switch: as set, else as hosted reads.
 func delegationOn(tx *bolt.Tx) (bool, error) {
 	var v string
 	if ok, err := get(tx, bSettings, DelegationSetting, &v); err != nil || ok {
-		return v == "true", err
+		return delegationValueOn(v), err
 	}
 	if _, err := get(tx, bSettings, HostedSetting, &v); err != nil {
 		return false, err
@@ -62,21 +72,21 @@ func delegationOn(tx *bolt.Tx) (bool, error) {
 }
 
 // settingSetAsk is the mark a settings set proposal carries: the switch's
-// two values are Askable, so an operator with no terminal turns it off or
-// back on by approving a card (3.1); unsetting it, and every other key,
-// keep settingAsk's mark.
+// values are Askable, so an operator with no terminal turns it off or
+// back on, or to standing, by approving a card (3.1); unsetting it, and
+// every other key, keep settingAsk's mark.
 func settingSetAsk(key, value string) AskClass {
-	if key == DelegationSetting && (value == "true" || value == "false") {
+	if key == DelegationSetting && (value == "true" || value == "false" || value == DelegationStanding) {
 		return Askable
 	}
 	return settingAsk(key)
 }
 
-// settingSetWeight weighs a settings set card: turning delegation on is
-// trust, so its approval takes the fresh sign-in a strong card takes;
-// turning it off narrows, and every other setting is routine as before.
+// settingSetWeight weighs a settings set card: turning delegation on, or to
+// standing, is trust, so its approval takes the fresh sign-in a strong card
+// takes; turning it off narrows, and every other setting is routine as before.
 func settingSetWeight(_ *wtx, run AskRun) ([]AskWeight, error) {
-	if run.Argv[2] != DelegationSetting || run.Argv[3] != "true" {
+	if run.Argv[2] != DelegationSetting || !delegationValueOn(run.Argv[3]) {
 		return nil, nil
 	}
 	return []AskWeight{weighs(WeightTrust, "the yardmaster may run the operator's defining commands for them on their mail, told after they run")}, nil
@@ -225,18 +235,6 @@ func delegable(r rule) rule {
 // (3.2); cmd, prompt and env_file and a runner change to or from exec
 // stay the operator's (checkGroupDefine marks them so).
 var groupDelegates = map[string]bool{"kind": true, "model": true, "dir": true, "worktrees": true, "args": true}
-
-// crewDelegates are the crew settings it carries, the directory beside
-// them, for a member other than the yardmaster (crewDelegate).
-var crewDelegates = map[string]bool{"kind": true, "model": true, "args": true, "dir": true}
-
-// crewDelegate says whether the delegated leg carries key of the crew
-// member name: never on the yardmaster's own entry, whose teller would be
-// the changed party (3.3).
-func (w *wtx) crewDelegate(name, key string) bool {
-	own, err := w.ownEntry(name)
-	return err == nil && crewDelegates[key] && !own
-}
 
 // ownEntry says whether name is the yardmaster's own crew entry, the one the
 // delegated leg never carries (crewDelegate). The card of crew set is the only
@@ -583,8 +581,13 @@ func delegatedMail(rec Delegation, keys []string) string {
 	if len(command) > MaxMailBytes/2 {
 		command = command[:MaxMailBytes/2] + "…"
 	}
-	text := fmt.Sprintf("yardmaster for %s ran, on your mail %d (record %d, which yardr delegation show %d reads):\n  %s\nchanged: %s",
-		rec.For, rec.Mail, rec.ID, rec.ID, or(command, "(no command words were sent)"), rec.Of)
+	head := fmt.Sprintf("yardmaster for %s ran, on your mail %d (record %d, which yardr delegation show %d reads):", rec.For, rec.Mail, rec.ID, rec.ID)
+	if rec.Mail == 0 {
+		// A standing run cites no mail: the yardmaster ran it on its own
+		// initiative, under the standing switch.
+		head = fmt.Sprintf("yardmaster ran on its own initiative, under %s standing (record %d, which yardr delegation show %d reads):", DelegationSetting, rec.ID, rec.ID)
+	}
+	text := fmt.Sprintf("%s\n  %s\nchanged: %s", head, or(command, "(no command words were sent)"), rec.Of)
 	if len(keys) > 0 {
 		text += " (" + strings.Join(keys, ", ") + ")"
 	}
@@ -691,7 +694,7 @@ func (w *wtx) delegatedPutGroup(ctx context.Context, g *Group, actor string) err
 	if _, pack := DelegatedPackOf(ctx); pack {
 		return putGroup(ctx, w, g, actor, false)
 	}
-	d, err := w.delegated(ctx, actor)
+	d, err := w.runCall(ctx, actor)
 	if err != nil {
 		return err
 	}
