@@ -207,6 +207,9 @@ type Object struct {
 	// Delegate marks a deed the yardmaster may do for an operator on
 	// their cited mail, where the rule is delegable (delegation.go).
 	Delegate bool
+	// Standing marks a deed the yardmaster may do on its own initiative,
+	// with no mail cited, where the rule is standable and the switch is
+	// standing (delegation_standing.go).
 	Standing bool
 
 	// The move the core's ActMoveOut reads the calling session from.

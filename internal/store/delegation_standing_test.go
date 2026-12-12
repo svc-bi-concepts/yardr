@@ -84,6 +84,7 @@ func TestStandingSettingsRefused(t *testing.T) {
 		store.RouterAddrSetting:  "https://router.example",
 		store.HostedSetting:      "false",
 		store.WebAsSetting:       "ada",
+		store.TelemetrySetting:   "true",
 		store.WebJWTUsersSetting: "ada=ada@example.net",
 	} {
 		if err := y.api.SetSetting(y.ctx, key, value, "yardmaster"); err == nil {

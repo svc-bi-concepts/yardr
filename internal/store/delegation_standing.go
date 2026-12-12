@@ -28,10 +28,11 @@ func standingOn(tx *bolt.Tx) (bool, error) {
 // is the operator's to set; operator names who holds every operator gate;
 // yardmaster names whose delegation the yard runs; edge, router_addr,
 // hosted, web_as and web_jwt_* open the yard to other parties or change
-// who the web signs in as.
+// who the web signs in as; telemetry sends the yard's counts off it, which
+// only the operator opts in to.
 func standingSetting(key string) bool {
 	switch key {
-	case DelegationSetting, OperatorSetting, YardmasterSetting, EdgeSetting, RouterAddrSetting, HostedSetting, WebAsSetting:
+	case DelegationSetting, OperatorSetting, YardmasterSetting, EdgeSetting, RouterAddrSetting, HostedSetting, WebAsSetting, TelemetrySetting:
 		return false
 	}
 	return !strings.HasPrefix(key, "web_jwt_")

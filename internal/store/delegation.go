@@ -40,7 +40,7 @@ const DelegationSetting = "yardmaster_delegation"
 var yardmasterDelegation = Setting{Key: DelegationSetting, Help: "whether the yardmaster may run an operator's defining commands for them on that operator's own mail to it, " +
 	"each recorded (yardr delegation show) and mailed to the operator in the write that runs it (true), or not (false): group add and group set of kind, model, dir, worktrees and preset args, " +
 	"crew set of the same for a member other than the yardmaster, depot test and depot base, user set notify=, and hook add in its safe shape. " +
-	"standing (set by the operator once per yard) adds, on the yardmaster's own initiative and with no mail cited: settings set (not this switch, operator, yardmaster, edge, router_addr, hosted, web_as or web_jwt_*), " +
+	"standing (set by the operator once per yard) adds, on the yardmaster's own initiative and with no mail cited: settings set (not this switch, operator, yardmaster, edge, router_addr, hosted, telemetry, web_as or web_jwt_*), " +
 	"source set of calls_per_hour and updates_per_hour, group add and group set of cmd and prompt beside the keys above, and depot add and depot test and base; each run is recorded and mailed to the operator the same way. " +
 	"Unset, it reads as hosted does: on for a hosted yard, off for one you run yourself. An operator turns it off or on with a run ask " +
 	"(yardr bead ask --run \"settings set yardmaster_delegation false\"), or on the hosted web's Config page; the yardmaster never changes it",
