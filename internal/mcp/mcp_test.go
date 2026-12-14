@@ -2149,6 +2149,49 @@ func TestReplyToMailRefusesUnlinkedMail(t *testing.T) {
 	plain(t, err.Error())
 }
 
+// deviceYard is the yard as a device over the edge is told its settings:
+// Settings answers the keys store.DeviceTold lists for a device that is no
+// operator's, as rpc's Settings does, and nothing else.
+type deviceYard struct{ mcp.Yard }
+
+func (y deviceYard) Settings(ctx context.Context) (map[string]string, error) {
+	all, err := y.Yard.Settings(ctx)
+	told := map[string]string{}
+	for key, value := range all {
+		if store.DeviceTold(key, false) {
+			told[key] = value
+		}
+	}
+	return told, err
+}
+
+// A device's ask_the_yardmaster writes to the yardmaster setting's name when
+// the yard has two or more crew members, where the one crew member no longer
+// names it: the setting is among the ones a device is told, so the mail goes
+// to it and not to the default.
+func TestAskTheYardmasterOverADeviceWritesToTheYardmasterSetting(t *testing.T) {
+	y := newYard(t)
+	for _, name := range []string{"mayor", "clerk"} {
+		if _, err := y.st.PutCrew(y.ctx, store.CrewMember{Name: name, Runner: "herdr"}, "ada"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := y.st.SetSetting(y.ctx, store.YardmasterSetting, "mayor", "ada"); err != nil {
+		t.Fatal(err)
+	}
+	var mailed []string
+	s := &mcp.Service{Yard: mailHookYard{Yard: deviceYard{y.st}, afterMail: func(_ context.Context, who, _, _ string) error {
+		mailed = append(mailed, who)
+		return nil
+	}}, User: "ada", Now: time.Now}
+	if _, err := s.AskTheYardmaster(y.ctx, "what is the answer?", false, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(mailed, []string{"mayor"}) {
+		t.Errorf("ask_the_yardmaster over a device mailed %v, want the yardmaster setting's name, mayor", mailed)
+	}
+}
+
 func TestAskTheYardmasterWait(t *testing.T) {
 	y := newYard(t)
 	// The reply inside the wait is the result.

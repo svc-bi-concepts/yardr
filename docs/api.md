@@ -344,7 +344,7 @@ Mail was queued for one of a linked yard: the conversation with `<data.to>@<data
 
 ```json
 {
-  "seq": 206,
+  "seq": 207,
   "kind": "mail",
   "actor": "jo",
   "data": {
@@ -372,7 +372,7 @@ A user or a crew member acknowledged its mail: either everything through `data.t
 
 ```json
 {
-  "seq": 208,
+  "seq": 209,
   "kind": "mail_read",
   "data": {
     "reader": "jo",
@@ -395,13 +395,13 @@ A crew member acknowledged its inbox through at least one non-mail delivery, suc
 
 ```json
 {
-  "seq": 369,
+  "seq": 370,
   "kind": "inbox_read",
   "actor": "signalman",
   "data": {
     "reader": "signalman",
     "session": "",
-    "through": 367
+    "through": 368
   },
   "at": "2026-10-08T09:30:00Z"
 }
@@ -423,13 +423,13 @@ The yard typed an inbox line into a crew member's pane and advanced its notified
 
 ```json
 {
-  "seq": 368,
+  "seq": 369,
   "kind": "inbox_shown",
   "actor": "signalman",
   "data": {
     "reader": "signalman",
     "session": "",
-    "through": 367
+    "through": 368
   },
   "at": "2026-10-08T09:30:00Z"
 }
@@ -573,7 +573,7 @@ A user acknowledged their notifications, in this client or another.
 
 ```json
 {
-  "seq": 210,
+  "seq": 211,
   "kind": "notifications_read",
   "data": {
     "reader": "jo",
@@ -723,7 +723,7 @@ A hook's thread made its bounded few beads in a day, so the event that would hav
 
 ```json
 {
-  "seq": 186,
+  "seq": 187,
   "kind": "flap_held",
   "actor": "yard",
   "data": {
@@ -910,7 +910,8 @@ nothing else. What is not the same:
   user, and a conversation between two others is refused. So `GetUser`
   answers the device's user and no other; `Users` lists them all.
 - **`Settings` answers the promised keys alone**: `operator`, the
-  yard's description `yard_description`, `blob_max_bytes` and `files_max`,
+  yard's description `yard_description`, the yardmaster's name `yardmaster`,
+  `blob_max_bytes` and `files_max`,
   and the operator's own words to the agents, `operator_style` and
   `operator_note`, whether the yard is hosted, `hosted`, and whether shell
   cards may be filed, `shell_cards`, for a device of an operator alone, and for none in a yard with no operator. No other
@@ -1581,7 +1582,7 @@ POST /call/Head
 {}
 
 {
-  "result": 203
+  "result": 204
 }
 ```
 
@@ -1606,7 +1607,8 @@ POST /call/Settings
     "operator_note": "I read diffs, not prose",
     "operator_style": "show",
     "shell_cards": "false",
-    "yard_description": "The yard where the south team keeps its work."
+    "yard_description": "The yard where the south team keeps its work.",
+    "yardmaster": "yardmaster"
   }
 }
 ```
@@ -1619,10 +1621,11 @@ POST /call/Settings
 | `hosted` | string, may be absent | `true` where the yard is a hosted one, which the hosting service made and runs (its provisioner writes it when it makes the yard, [configuration.md](configuration.md#settings)); `false` or absent where its operator runs the yard. Absent too to a device of any user who is not an operator, whatever the yard is. Only `true` says the yard is hosted |
 | `shell_cards` | string, may be absent | `true` where the yardmaster may file a shell card, which a device of the operator turns on and off with [`SetSwitch`](#setswitch); `false` or absent where it may not. Absent too to a device of any user who is not an operator |
 | `yard_description` | string, may be absent | the yard's description in the operator's words, two or three sentences; absent when the operator has not set one |
+| `yardmaster` | string, may be absent | the name of the yard's yardmaster, the crew member that `ask_the_yardmaster` writes to; absent when the yard has not set one |
 | `blob_max_bytes` | string, may be absent | the most bytes `PutBlob` takes, and the most a file may be that is put with `PutBlobPart`, a whole number in a string; absent when the yard has not set one, and the cap is then 8388608 (8 MiB) |
 | `files_max` | string | how many files one mail or note may carry, a whole number in a string; the yard's own count, so a client needs no copy of the number |
 
-The operator's words are what every session of an agent reads when it starts (`yardr prime`), so the socket tells them to whoever calls, and every other setting with them. Over the network a device is told these keys alone: the words, `hosted` and `shell_cards` to a device of an operator and to no other, and to none in a yard with no operator; `yard_description` to every device. A `setting_changed` in a device's stream has its `value` only for a key the device is told; for any other it has the `key` and no `value`.
+The operator's words are what every session of an agent reads when it starts (`yardr prime`), so the socket tells them to whoever calls, and every other setting with them. Over the network a device is told these keys alone: the words, `hosted` and `shell_cards` to a device of an operator and to no other, and to none in a yard with no operator; `yard_description` and `yardmaster` to every device. A `setting_changed` in a device's stream has its `value` only for a key the device is told; for any other it has the `key` and no `value`.
 
 `hosted` is how a client down the link from the edge learns which yard it has reached: a hosted yard takes `GiveSecret` there from the operator's device for every secret, and any other yard for every secret when the call came sealed and for a harness login's code alone when it came plain; either takes a member's own sign-in code from their sealed device ([TLS is yours](#tls-is-yours-and-the-clients-rule)).
 
@@ -2152,7 +2155,7 @@ POST /call/Conversation
       "as": "jo"
     },
     {
-      "seq": 204,
+      "seq": 205,
       "at": "2026-10-08T09:30:00Z",
       "from": "jo",
       "to": "yardmaster",
@@ -2161,7 +2164,7 @@ POST /call/Conversation
       "on": "Line · footplate · default · review"
     },
     {
-      "seq": 205,
+      "seq": 206,
       "at": "2026-10-08T09:30:00Z",
       "from": "jo",
       "to": "yardmaster",
@@ -2187,7 +2190,7 @@ POST /call/Conversation
 {
   "result": [
     {
-      "seq": 204,
+      "seq": 205,
       "at": "2026-10-08T09:30:00Z",
       "from": "jo",
       "to": "yardmaster",
@@ -2196,7 +2199,7 @@ POST /call/Conversation
       "on": "Line · footplate · default · review"
     },
     {
-      "seq": 205,
+      "seq": 206,
       "at": "2026-10-08T09:30:00Z",
       "from": "jo",
       "to": "yardmaster",
@@ -2223,7 +2226,7 @@ POST /call/Conversation
 {
   "result": [
     {
-      "seq": 206,
+      "seq": 207,
       "at": "2026-10-08T09:30:00Z",
       "from": "jo",
       "to": "clerk@north",
@@ -2945,7 +2948,7 @@ POST /call/UserAsks
         "state": "answered",
         "option": 6,
         "option_label": "Let in, once",
-        "delivered": [191, 192],
+        "delivered": [192, 193],
         "weight": [
           {
             "class": "as-user",
@@ -5514,7 +5517,7 @@ POST /call/Bead
         "state": "answered",
         "option": 6,
         "turn": 1,
-        "delivered": [191, 192],
+        "delivered": [192, 193],
         "weight": [
           {
             "class": "as-user",
@@ -7459,7 +7462,7 @@ POST /call/MailExchange
         ]
       },
       {
-        "seq": 272,
+        "seq": 273,
         "at": "2026-10-08T09:30:00Z",
         "from": "jo",
         "to": "yardmaster",
@@ -10324,7 +10327,7 @@ Reads the stored body of a hook event, as `yardr hook show <seq>` does: the deli
 
 ```
 POST /call/HookPayload
-{"seq":191}
+{"seq":192}
 
 {
   "result": "eyJjaGFubmVsIjoiQzEiLCJzZW5kZXIiOiJVMTExIiwidGV4dCI6IkNhbiB0aGUgc2hlZCBsYW5kIG9uIE1vbmRheT8ifQ=="
@@ -10820,7 +10823,7 @@ POST /call/Limits
       }
     ],
     "unmapped": ["grok", "codex"],
-    "head": 365
+    "head": 366
   }
 }
 ```
@@ -10868,7 +10871,7 @@ POST /call/Limits
     ],
     "sources": [],
     "unmapped": [],
-    "head": 365
+    "head": 366
   }
 }
 ```
@@ -10911,7 +10914,7 @@ POST /call/Limits
       }
     ],
     "unmapped": [],
-    "head": 365
+    "head": 366
   }
 }
 ```

@@ -471,14 +471,16 @@ func EventFor(viewer string, operator bool, e Event) (Event, bool) {
 }
 
 // deviceSettings are the settings a device is told: the operator, the caps
-// on a file, the yard's description, the operator's own words to the agents,
-// whether the yard is hosted and whether shell cards may be filed, the last
-// three to a device of the operator alone (DeviceTold), which turns the last.
-// What docs/api.md promises, and nothing else: no edge, no hook URL, no JWT
-// audience, no backup directory. Settings answers these alone, and a
-// setting_changed carries its value for these alone, so a lost device token
-// gives away no address or secret of the yard. The web view tells a
-// setting's value by the same list.
+// on a file, the yard's description, the yardmaster's name, the operator's
+// own words to the agents, whether the yard is hosted and whether shell cards
+// may be filed, the last three to a device of the operator alone (DeviceTold),
+// which turns the last. What docs/api.md promises, and nothing else: no edge,
+// no hook URL, no JWT audience, no backup directory. Settings answers these
+// alone, and a setting_changed carries its value for these alone, so a lost
+// device token gives away no address or secret of the yard. The web view tells
+// a setting's value by the same list. The yardmaster's name is told because a
+// device's ask_the_yardmaster writes to it, and with two or more crew members
+// nothing else names it.
 //
 // Whether the yard is hosted is told because nothing else tells a device,
 // and it changes what the device may offer: down the edge link GiveSecret is
@@ -495,6 +497,7 @@ var deviceSettings = []string{
 	HostedSetting,
 	ShellCardsSetting,
 	YardDescriptionSetting,
+	YardmasterSetting,
 }
 
 // DeviceTold reports whether the value of the setting key is told outside
