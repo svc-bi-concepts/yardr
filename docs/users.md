@@ -2329,8 +2329,9 @@ chat`](chat.md#a-name-trusted-as-a-user-of-this-yard) have the same letters.
 
 **Read** means acknowledged in the receiver's inbox with
 `yardr inbox --ack <seq>`. A user or an operator may acknowledge a user's
-inbox; a crew member acknowledges their own. A crew member's acknowledgement
-covers its whole inbox through the seq named. Mail to a party that has since
+inbox; a crew member acknowledges their own, and an agent's pane is refused
+another's. A crew member's acknowledgement covers its whole inbox through the
+seq named. Mail to a party that has since
 been removed counts as unread. An acknowledgement that passes mail is an event,
 `mail_read` (with `reader` and `through`): `reader` names the inbox whose
 cursor moved, and the event actor names who acknowledged it. A view that

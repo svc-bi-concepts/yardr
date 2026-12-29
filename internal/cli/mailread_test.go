@@ -16,7 +16,7 @@ import (
 
 // A read of mail is the pane's, whatever actor the command names: a bead's
 // agent reads its own, a crew member theirs, and a person and the daemon read
-// as before. The yard is a throwaway one over its own socket, its people and
+// as before. A crew member's pane acknowledges its own inbox alone, too. The yard is a throwaway one over its own socket, its people and
 // agents made up, and this test process stands in for the agent's pane.
 func TestMailIsReadAsThePaneNotTheNamedActor(t *testing.T) {
 	t.Parallel()
@@ -104,7 +104,7 @@ func TestMailIsReadAsThePaneNotTheNamedActor(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		refusedAs(t, st, "yardmaster", "yardr mail --with: only yardmaster or the operator may read yardmaster's mail; this is "+builder, "mail", "--with", "ada")
+		refusedAs(t, st, "yardmaster", "yardr mail --with: only yardmaster or the operator may read or acknowledge yardmaster's mail; this is "+builder, "mail", "--with", "ada")
 		refusedAs(t, st, "jo", "yardr mail --with: only jo", "mail", "--with", "yardmaster")
 		refusedAs(t, st, "yardmaster", "yardr inbox: only yardmaster", "inbox", "--crew", "yardmaster")
 		refusedAs(t, st, "ada", "yardr inbox: only ada", "inbox")
@@ -171,6 +171,37 @@ func TestMailIsReadAsThePaneNotTheNamedActor(t *testing.T) {
 		if out := mustAs(t, st, "yardmaster", "crew", "show", "yardmaster"); !strings.Contains(out, "inbox 1 unread") {
 			t.Fatalf("crew show of itself:\n%s", out)
 		}
-		refusedAs(t, st, "clerk", "yardr inbox: only clerk or the operator may read clerk's mail; this is yardmaster", "inbox", "--crew", "clerk")
+		refusedAs(t, st, "clerk", "yardr inbox: only clerk or the operator may read or acknowledge clerk's mail; this is yardmaster", "inbox", "--crew", "clerk")
+
+		// The socket takes the ack with no read before it, so it is guarded
+		// on its own.
+		ctx := context.Background()
+		unread := func(name string) *store.InboxPage {
+			t.Helper()
+			page, err := owned.Inbox(ctx, name, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return page
+		}
+		theirs := unread("clerk")
+		for _, ack := range []func() error{
+			func() error { return st.AckInbox(ctx, "clerk", theirs.Last) },
+			func() error { return st.AckInboxFor(ctx, "clerk", "", theirs.Last) },
+		} {
+			want := "yardr inbox --ack: only clerk or the operator may read or acknowledge clerk's mail; this is yardmaster"
+			if err := ack(); err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("ack of another's inbox: %v, want %q", err, want)
+			}
+		}
+		if got := unread("clerk").Total; got != theirs.Total {
+			t.Fatalf("the refused acks left clerk %d unread, want %d", got, theirs.Total)
+		}
+		if err := st.AckInbox(ctx, "yardmaster", unread("yardmaster").Last); err != nil {
+			t.Fatal(err)
+		}
+		if got := unread("yardmaster").Total; got != 0 {
+			t.Fatalf("its own ack left %d unread", got)
+		}
 	})
 }

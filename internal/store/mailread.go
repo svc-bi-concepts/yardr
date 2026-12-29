@@ -8,7 +8,7 @@ import (
 )
 
 // ActReadMail is reading the mail of the crew member or user Object.Name,
-// as the store's records of the calling process decide it: Object.Does is
+// or acknowledging it, as the store's records of the calling process decide it: Object.Does is
 // the command a refusal names. Its rule reads no actor, since the name a
 // command gives is what it is there not to believe.
 const ActReadMail Action = "read the mail of"
@@ -24,7 +24,7 @@ func ruleReadMail(ctx context.Context, tx *bolt.Tx, _ string, act Action, obj Ob
 	if err != nil || ops.is(reader) {
 		return err
 	}
-	return fmt.Errorf("%s: only %s or the operator may read %s's mail; this is %s, whatever actor the command names",
+	return fmt.Errorf("%s: only %s or the operator may read or acknowledge %s's mail; this is %s, whatever actor the command names",
 		obj.does(act), obj.Name, obj.Name, or(reader, "a caller the yard cannot name"))
 }
 
@@ -65,7 +65,7 @@ func (s *Store) isDaemon(ctx context.Context) bool {
 	return callerOf(ctx) > 0 && s.daemonOnly(ctx, "") == nil
 }
 
-// mayReadMail refuses a read of name's mail by command to anyone ActReadMail
+// mayReadMail refuses a read or acknowledgement of name's mail by command to anyone ActReadMail
 // refuses, and logs the refusal, so the operator sees who asked.
 func (s *Store) mayReadMail(ctx context.Context, tx *bolt.Tx, kind ObjectKind, name, command string) error {
 	if s.isDaemon(ctx) {
