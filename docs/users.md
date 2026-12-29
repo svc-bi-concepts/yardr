@@ -630,7 +630,7 @@ What taking a run back costs depends on what it was:
 A routine piece of business work needs no card at all: the embedded line
 [`business`](../packs/business/README.md) is applied this way to a dir depot,
 with `--bind builders=<kind>`, `--bind reviewers=<kind>` and
-`--members desk=yardmaster`.
+`--members desk=<yardmaster>`.
 
 A delegated line apply's record is written `started` before its first
 object and rewritten `done` or `failed` at the end: it holds the line's

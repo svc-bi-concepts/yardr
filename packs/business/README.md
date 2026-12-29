@@ -19,27 +19,29 @@ them puts a card in front of a person:
   members, the yardmaster must be one of them to move a bead on.
 - `decide` and `file` wait in the people group `desk`, whose only member is to
   be the yardmaster. A bead there is a move card for the yardmaster and for no
-  person. A `desk` with no members would give anyone that card, and one with
+  person, and the operator can still move it on by hand (`yardr bead advance`).
+  A `desk` with no members would give anyone that card, and one with
   persons in it would give it to them.
 
 ## Applying it
 
 The line makes two agent groups for each depot, `<depot>-builders` (work) and
 `<depot>-reviewers` (check), one bead at a time each. Give each its agent
-with `--bind`, a kind that already runs in the yard, and name the yardmaster
-as the member of `desk`:
+with `--bind`, a kind that already runs in the yard, and name the yard's
+yardmaster, the crew member its `yardmaster` setting names, as the member of
+`desk`:
 
     yardr line apply business --depot <depot> \
       --bind builders=<kind> --bind reviewers=<kind> \
-      --members desk=yardmaster
+      --members desk=<yardmaster>
 
 A yard with no `backlog` yet is asked for its members too, and a delegated run
-refuses whole while a question is open: add `--members backlog=yardmaster`.
+refuses whole while a question is open: add `--members backlog=<yardmaster>`.
 
 `desk` is one group for the whole yard, made by the first apply and kept as it
-stands after that. A yard that has a `desk` of its own for something else, or
-wants this one under another name, gives the line a people group it has whose
-only member is the yardmaster, with `--group desk=<group>`.
+stands after that. A yard that already has a people group for its yardmaster
+alone, or a `desk` of its own for something else, can give the line such a
+group instead, with `--group desk=<group>`.
 
 Where the yardmaster's delegation is on
 ([docs/users.md](../../docs/users.md#the-yardmaster-for-the-operator)), the
