@@ -11,26 +11,27 @@ kind: dir
 
 # No agent works intake, decide or file: they are the yardmaster's, moved by
 # hand. intake waits in the yard's people group backlog, as a first stage
-# puts no card for its members. decide and file name no group on purpose: a
-# bead waiting in a people group after the first stage is a card for each of
-# its members, and for anyone where it lists none. With no group there is no
-# card, and the yard reports the bead as unrouted, which the yardmaster hears.
+# puts no card for its members. decide and file wait in the people group desk,
+# whose only member is to be the yardmaster: past the first stage a bead in a
+# people group is a card for its members, and for anyone where it lists none.
 flows:
   default:
     stages:
       intake: { group: backlog,   file: flows/default/intake.md, manual: [work, decide] }
       work:   { group: builders,  file: flows/default/work.md,   outcomes: { done: check, question: decide }, manual: [intake] }
       check:  { group: reviewers, file: flows/default/check.md,  outcomes: { done: file, changes: { to: work, max: 2, then: decide }, question: decide } }
-      decide: { file: flows/default/decide.md, manual: [intake, work, file] }
-      file:   { file: flows/default/file.md, outcomes: { done: done }, manual: [work, decide] }
+      decide: { group: desk, file: flows/default/decide.md, manual: [intake, work, file] }
+      file:   { group: desk, file: flows/default/file.md, outcomes: { done: done }, manual: [work, decide] }
       done:   { end: true }
 
 # The two agent groups are the depot's own, one bead at a time each: beads
 # share the directory. They carry the roles builders and reviewers, the dir
 # line's, because a yard with seats gives a role's beads to the seat of its
 # name, and a role of a new name would have no row there.
-# backlog is the yard's, kept as it is, members included.
+# backlog and desk are the yard's, kept as they are where it has them,
+# members included. The apply names desk's members where it makes it.
 groups:
   builders:  { agent: roles/builder.md, limit: 1 }
   reviewers: { agent: roles/reviewer.md, limit: 1 }
   backlog:   { people: true }
+  desk:      { people: true }

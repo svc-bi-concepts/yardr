@@ -17,21 +17,26 @@ them puts a card in front of a person:
 - `intake` waits in the people group `backlog`, which is the yard's: where it
   has one it is taken as it stands, else the apply makes it. Where it has
   members, the yardmaster must be one of them to move a bead on.
-- `decide` and `file` name no group. A bead waiting in a people group past the
-  first stage is a move card for its members, and for anyone where the group
-  lists none. So the yard reports a bead arriving in either as `unrouted`,
-  which the yardmaster hears, and it is in no one's `yardr review`. A yard with
-  a route of its own for a stage named `decide` or `file`, for every depot,
-  sends these beads there instead.
+- `decide` and `file` wait in the people group `desk`, whose only member is to
+  be the yardmaster. A bead there is a move card for the yardmaster and for no
+  person. A `desk` with no members would give anyone that card, and one with
+  persons in it would give it to them.
 
 ## Applying it
 
 The line makes two agent groups for each depot, `<depot>-builders` (work) and
 `<depot>-reviewers` (check), one bead at a time each. Give each its agent
-with `--bind`, a kind that already runs in the yard:
+with `--bind`, a kind that already runs in the yard, and name the yardmaster
+as the member of `desk`:
 
     yardr line apply business --depot <depot> \
-      --bind builders=<kind> --bind reviewers=<kind>
+      --bind builders=<kind> --bind reviewers=<kind> \
+      --members desk=yardmaster
+
+`desk` is one group for the whole yard, made by the first apply and kept as it
+stands after that. A yard that has a `desk` of its own for something else, or
+wants this one under another name, gives the line a people group it has whose
+only member is the yardmaster, with `--group desk=<group>`.
 
 Where the yardmaster's delegation is on
 ([docs/users.md](../../docs/users.md#the-yardmaster-for-the-operator)), the
