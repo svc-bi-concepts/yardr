@@ -22,11 +22,9 @@ them puts a card in front of a person:
   person. A `desk` with no members would give anyone that card, and one with
   persons in it would give it to them.
 
-Only a member of `desk` moves a bead on from there, the operator included. An
-operator at a terminal can do it in the yardmaster's name, which is then the
-name the log keeps, or can close the bead:
-
-    yardr bead advance <id> --to <stage> --actor <yardmaster>
+The operator cannot move a bead out of `decide` as themselves, since only a
+member of `desk` may; instead they close the bead or mail the yardmaster, who
+moves it on.
 
 ## Applying it
 

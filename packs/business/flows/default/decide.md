@@ -1,5 +1,6 @@
 The yardmaster decides here. No card goes to a person and no agent of the
-line works this stage.
+line works this stage. The operator cannot move a bead out of here as
+themselves: they close the bead or mail the yardmaster, who moves it on.
 
 Read the notes: the question, or what the check still finds after two rounds.
 Put the decision on the bead as a note, then move it:
