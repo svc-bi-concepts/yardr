@@ -880,7 +880,7 @@ peer said, and `yardr peer show <name>` prints both sides:
 
 ```text
   expose   mckean, yardmaster
-  mail     takes 30 mails and asks an hour, and 1920 files (yardr peer allow north --mail-limit <n> sets it)
+  mail     takes 10000 mails and asks an hour, and 640000 files
   understands: bead, file, mail, ping (yardr 3f9c2ab81d04, said 2026-10-08 14:10)
   exposes: mckean (person, operator), yardmaster (crew, Yardmaster: shapes the beads)
 ```

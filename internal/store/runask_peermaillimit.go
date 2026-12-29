@@ -310,6 +310,11 @@ func (w *wtx) peerMailLimitCard(argv []string, _ bool) (AskRun, error) {
 // yard would write now: a link removed, added, made again or changed.
 func (w *wtx) peerMailLimitStale(seq uint64, was, now AskRun) error {
 	for _, seen := range slices.Sorted(maps.Keys(was.Seen)) {
+		// A link that is only gone, which an --all card can outlive, was
+		// not made again: what the card says of it says so.
+		if now.Seen[seen] == "" {
+			continue
+		}
 		if err := w.peerKeyStale(seq, strings.TrimPrefix(seen, "peer "), was, now); err != nil {
 			return err
 		}

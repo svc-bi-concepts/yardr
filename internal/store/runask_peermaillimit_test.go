@@ -141,6 +141,19 @@ func TestRunAskPeerMailLimitRefusals(t *testing.T) {
 	if got := mailLimits(t, y); !slices.Equal(got, []int{30, 500}) {
 		t.Fatalf("after the refusal the limits are %v", got)
 	}
+	// A link removed since is named as a changed card, not as one made again.
+	seq = y.ask(t, runAsk("peer mail-limit --all --limit 600"), "yardmaster")
+	if err := y.DeletePeer(y.ctx, "south", "mckean"); err != nil {
+		t.Fatal(err)
+	}
+	_, err := y.ApproveAsk(y.ctx, y.bead, seq, "mckean", false, nil, 0)
+	if err == nil || !strings.Contains(err.Error(), "from before that changed") || strings.Contains(err.Error(), "made again") {
+		t.Fatalf("approving a card whose link was removed = %v", err)
+	}
+	if _, err := y.AddPeer(y.ctx, Peer{Name: "south", Key: Public(newKey(t))}, "mckean"); err != nil {
+		t.Fatal(err)
+	}
+	y.refusedOpen(t, y.ctx, seq, "made again")
 	for run, want := range map[string]string{
 		"peer mail-limit airy --limit 10":                 "needs no approval",
 		"peer mail-limit airy nowhere --limit 100":        "peer nowhere",
