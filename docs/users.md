@@ -627,6 +627,10 @@ What taking a run back costs depends on what it was:
 
 ### lines run for the operator
 
+A routine piece of business work needs no card at all: the embedded line
+[`business`](../packs/business/README.md) is applied this way to a dir depot,
+with `--bind builders=<kind>` and `--bind reviewers=<kind>`.
+
 A delegated line apply's record is written `started` before its first
 object and rewritten `done` or `failed` at the end: it holds the line's
 digest, its objects by name, each updated object's diff and the complete

@@ -87,6 +87,10 @@ The starter line is refused on a dir depot, and `dir` on a git depot: each
 of the two declares the kind it is written for (`kind` in its manifest,
 [lines.md](lines.md#packyaml)).
 
+A dir depot whose work is made, checked by a second agent and filed by the
+yardmaster, such as a report, can take the `business` line in place of `dir`
+([its README](../packs/business/README.md)).
+
 The bead flow:
 
 ```

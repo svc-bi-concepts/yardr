@@ -14,7 +14,9 @@ import (
 // and the files it names. starter is written for a depot that is a git
 // repository, dir for one that is a plain directory. contributors is for a
 // git depot too, beside the flow the depot follows: what comes to its
-// repository from outside, an issue or a pull request, as a bead. design is
+// repository from outside, an issue or a pull request, as a bead. business is
+// for a dir depot too: a result made, checked by a second agent and filed by
+// the yardmaster. design is
 // beside the depot's flow too: the lane a bead of type design takes, from a
 // drafted document to a decision. ci-red is beside the depot's flow too:
 // a failed CI run on the base branch, as a bead. website is for a git depot
@@ -37,7 +39,7 @@ import (
 // pageframe is of no kind, for no depot's flow and no integration: the page
 // frame yardr brings, one HTML file and nothing beside it.
 //
-//go:embed starter dir contributors design ci-red linear github google-mail google-drive google-drive-shared google-docs google-calendar google-sheets google-chat cloudflare pushover telegram slack posthog webhook routine website pageframe
+//go:embed starter dir business contributors design ci-red linear github google-mail google-drive google-drive-shared google-docs google-calendar google-sheets google-chat cloudflare pushover telegram slack posthog webhook routine website pageframe
 var FS embed.FS
 
 // Starter and Dir are the embedded packs by the kind of depot each is
@@ -48,6 +50,11 @@ const (
 	Starter = "starter"
 	Dir     = "dir"
 )
+
+// Business is the embedded pack for a routine piece of business work in a
+// dir depot: made, checked by a second agent, filed by the yardmaster. It is
+// no depot's default: whoever wants it names it.
+const Business = "business"
 
 // Contributors is the embedded pack for what comes to a git depot's
 // repository from outside. It is no depot's default: it has flows for the

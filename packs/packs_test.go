@@ -115,7 +115,7 @@ func TestEmbeddedPacksAreValid(t *testing.T) {
 	}
 	// No consts name the notify packs: no Go outside a test names
 	// either service, so here they are words.
-	if !slices.Equal(names, []string{packs.CiRed, packs.Cloudflare, packs.Contributors, packs.Design, packs.Dir, packs.GitHub, "google-calendar", "google-chat", "google-docs", "google-drive", "google-drive-shared", "google-mail", "google-sheets", packs.Linear, packs.PageFrame, "posthog", "pushover", "routine", "slack", packs.Starter, "telegram", "webhook", packs.Website}) {
+	if !slices.Equal(names, []string{packs.Business, packs.CiRed, packs.Cloudflare, packs.Contributors, packs.Design, packs.Dir, packs.GitHub, "google-calendar", "google-chat", "google-docs", "google-drive", "google-drive-shared", "google-mail", "google-sheets", packs.Linear, packs.PageFrame, "posthog", "pushover", "routine", "slack", packs.Starter, "telegram", "webhook", packs.Website}) {
 		t.Errorf("embedded packs = %v, want ci-red, cloudflare, contributors, design, dir, github, google-calendar, google-chat, google-docs, google-drive, google-drive-shared, google-mail, google-sheets, linear, pageframe, posthog, pushover, routine, slack, starter, telegram, webhook and website", names)
 	}
 }
@@ -195,8 +195,8 @@ func TestTemplatesAreGeneric(t *testing.T) {
 			stages++
 		}
 	}
-	if roles != 16 || stages != 43 {
-		t.Fatalf("embedded: %d roles and %d stage files, want 16 and 43", roles, stages)
+	if roles != 18 || stages != 48 {
+		t.Fatalf("embedded: %d roles and %d stage files, want 18 and 48", roles, stages)
 	}
 	for name, body := range files {
 		for i, line := range strings.Split(body, "\n") {
@@ -706,11 +706,12 @@ func TestStageFilesSayWhereARoundPastTheLimitGoes(t *testing.T) {
 		}
 	}
 	// The starter's four ways back to new, the design pack's two ways back to
-	// draft, the website pack's four, which are the starter's, and the
-	// contributors pack's one way back to review from the posting: a pack that
+	// draft, the website pack's four, which are the starter's, the
+	// contributors pack's one way back to review from the posting, and the
+	// business pack's one way back to work: a pack that
 	// gains one raises this number with its sentence.
-	if limited != 11 {
-		t.Errorf("%d limited outcomes in the packs, want the starter's 4, the design pack's 2, the website pack's 4 and the contributors pack's 1", limited)
+	if limited != 12 {
+		t.Errorf("%d limited outcomes in the packs, want the starter's 4, the design pack's 2, the website pack's 4, the contributors pack's 1 and the business pack's 1", limited)
 	}
 }
 

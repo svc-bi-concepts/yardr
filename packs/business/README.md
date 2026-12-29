@@ -1,0 +1,45 @@
+# yardr business line
+
+The line yardr ships for a routine piece of business work, such as a report:
+one agent makes it, a second one counts it again from the data, the
+yardmaster decides where that is needed and files the result. It is for a
+directory depot ([docs/dir-depots.md](../../docs/dir-depots.md)): nothing is
+committed and nothing merges. The line says nothing of what is made; each
+bead does.
+
+    intake -> work -> check -> file -> done
+                 \      |
+                  `-> decide        (changes: back to work twice, then decide)
+
+`intake`, `decide` and `file` are the yardmaster's, moved by hand, and none of
+them puts a card in front of a person:
+
+- `intake` waits in the people group `backlog`, which is the yard's: where it
+  has one it is taken as it stands, else the apply makes it. Where it has
+  members, the yardmaster must be one of them to move a bead on.
+- `decide` and `file` name no group. A bead waiting in a people group past the
+  first stage is a move card for its members, and for anyone where the group
+  lists none. So the yard reports a bead arriving in either as `unrouted`,
+  which the yardmaster hears, and it is in no one's `yardr review`. A yard with
+  a route of its own for a stage named `decide` or `file`, for every depot,
+  sends these beads there instead.
+
+## Applying it
+
+The line makes two agent groups for each depot, `<depot>-builders` (work) and
+`<depot>-reviewers` (check), one bead at a time each. Give each its agent
+with `--bind`, a kind that already runs in the yard. A depot that already has
+a group of one of those names keeps it, and the line sets its prompt:
+
+    yardr line apply business --depot <depot> \
+      --bind builders=<kind> --bind reviewers=<kind>
+
+Where the yardmaster's delegation is on
+([docs/users.md](../../docs/users.md#the-yardmaster-for-the-operator)), the
+yardmaster runs the same command for the operator on their mail, with
+`--for <operator> --mail <seq>`, and no card. A second depot takes the same
+command with its own name.
+
+In a yard that routes by [seats](../../docs/groups.md#seats), `work` goes to
+the `builders` seat and `check` to the `reviewers` seat, as in every line, and
+the two groups the apply makes stand unused unless a seat names them.

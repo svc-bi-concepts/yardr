@@ -16,6 +16,7 @@ The lines yardr carries are:
 |---|---|---|
 | `starter` | a git depot's own work | `default` and `train` |
 | `dir` | a dir depot's own work | `default` and `train` |
+| `business` | a routine piece of business work in a dir depot: made, checked by a second agent, filed by the yardmaster ([README](../packs/business/README.md)) | `default` |
 | `contributors` | issues and pull requests from outside a git depot | `issue` and `pr` |
 | `design` | design beads in a git depot | `design` |
 | `ci-red` | failed CI runs on a git depot's base | the depot's flow |
