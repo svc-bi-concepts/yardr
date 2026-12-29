@@ -28,8 +28,7 @@ them puts a card in front of a person:
 
 The line makes two agent groups for each depot, `<depot>-builders` (work) and
 `<depot>-reviewers` (check), one bead at a time each. Give each its agent
-with `--bind`, a kind that already runs in the yard. A depot that already has
-a group of one of those names keeps it, and the line sets its prompt:
+with `--bind`, a kind that already runs in the yard:
 
     yardr line apply business --depot <depot> \
       --bind builders=<kind> --bind reviewers=<kind>
@@ -39,6 +38,10 @@ Where the yardmaster's delegation is on
 yardmaster runs the same command for the operator on their mail, with
 `--for <operator> --mail <seq>`, and no card. A second depot takes the same
 command with its own name.
+
+Apply it to a dir depot that no other line has set up. An apply keeps what a
+depot already has: a depot that follows the `dir` line keeps that line's flow,
+and its builders and reviewers keep their prompts.
 
 In a yard that routes by [seats](../../docs/groups.md#seats), `work` goes to
 the `builders` seat and `check` to the `reviewers` seat, as in every line, and
