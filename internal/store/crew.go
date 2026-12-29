@@ -1093,58 +1093,6 @@ func kindWords(kind string) []string {
 	return []string{kind}
 }
 
-// InboxPage is the start of a crew member's unacknowledged events.
-type InboxPage struct {
-	Events []Event `json:"events"` // oldest first, at most the limit
-	Total  int     `json:"total"`  // all unacknowledged events
-	Last   uint64  `json:"last"`   // seq of the newest unacknowledged event
-}
-
-// Inbox returns up to limit unacknowledged events for the crew member. It
-// reads only the crew member's own index entries and those of its --on kinds
-// after its cursor, never the rest of the log.
-func (s *Store) Inbox(ctx context.Context, name string, limit int) (*InboxPage, error) {
-	return s.InboxFor(ctx, name, "", limit)
-}
-
-// InboxFor is Inbox for one session's slice: the line session's ("") or
-// the conversation session's for user. A user with no conversation is
-// refused: its mail falls back to the line slice, which reads it.
-func (s *Store) InboxFor(ctx context.Context, name, user string, limit int) (*InboxPage, error) {
-	page := &InboxPage{Events: []Event{}}
-	err := s.read(func(tx *bolt.Tx) error {
-		r := new(CrewMember)
-		if ok, err := get(tx, bCrew, name, r); err != nil {
-			return err
-		} else if !ok {
-			return fmt.Errorf("crew member %s: %w", name, ErrNotFound)
-		}
-		cursor, err := sliceCursor(r, user)
-		if err != nil {
-			return err
-		}
-		evs, err := inboxEventsBetween(tx, r, cursor, 0)
-		s.inboxReads.Add(int64(len(evs)))
-		if err != nil {
-			return err
-		}
-		for _, e := range evs {
-			if forSlice(r, user, e) {
-				page.Total++
-				page.Last = e.Seq
-				if limit <= 0 || len(page.Events) < limit {
-					page.Events = append(page.Events, e)
-				}
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return page, nil
-}
-
 // sliceCursor is the inbox position of the slice user ("": the line
 // session's). A conversation whose row the daemon has not made yet reads
 // at the line cursor: the position its slice starts at when made.

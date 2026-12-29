@@ -2274,6 +2274,14 @@ read it, the sender and the text; on mail that carries
 line of its own. A crew member's session reads the same exchange with the
 user's name: `yardr mail --with mckean`.
 
+An agent reads its own mail alone. From a session's or a crew member's pane
+the server takes the reader from its record of that pane, not from
+`--actor` or `YARDR_ACTOR`: `yardr mail --with` and `yardr inbox` for
+anyone else's mail are refused and logged, `yardr crew show` leaves the
+inbox count out, and reads of the event log (`yardr events`) leave out mail
+and reactions the agent neither sent nor received. A person at a terminal,
+the daemon and an exec group's script read as before.
+
 `--after <seq>` prints only what is newer, and `--json` prints a list of
 `{seq, at, from, to, text, read}`: a view asks again with the last seq it
 has.

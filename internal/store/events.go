@@ -38,6 +38,10 @@ func (s *Store) Events(ctx context.Context, bead string, limit int) ([]Event, er
 			}
 			bead = u
 		}
+		shown, err := s.mailShown(ctx, tx)
+		if err != nil {
+			return err
+		}
 		evs := tx.Bucket(bEvents)
 		if bead == "" {
 			c := evs.Cursor()
@@ -46,7 +50,9 @@ func (s *Store) Events(ctx context.Context, bead string, limit int) ([]Event, er
 				if ok, err := get(tx, bEvents, string(k), &e); err != nil || !ok {
 					return err
 				}
-				out = append(out, e)
+				if shown(e) {
+					out = append(out, e)
+				}
 			}
 		} else {
 			ks := keys(tx, bEventsBy, bead+"\x00")
@@ -55,7 +61,9 @@ func (s *Store) Events(ctx context.Context, bead string, limit int) ([]Event, er
 				if _, err := get(tx, bEvents, ks[i][len(bead)+1:], &e); err != nil {
 					return err
 				}
-				out = append(out, e)
+				if shown(e) {
+					out = append(out, e)
+				}
 			}
 		}
 		named(tx, out)
@@ -76,8 +84,14 @@ func (s *Store) EventsOfKind(ctx context.Context, kind string, limit int) ([]Eve
 	}
 	var out []Event
 	err := s.read(func(tx *bolt.Tx) error {
+		shown, err := s.mailShown(ctx, tx)
+		if err != nil {
+			return err
+		}
 		if err := walkEventsOfKind(tx, kind, func(e Event) bool {
-			out = append(out, e)
+			if shown(e) {
+				out = append(out, e)
+			}
 			return len(out) < limit
 		}); err != nil {
 			return err
@@ -134,13 +148,19 @@ func lastHeld(tx *bolt.Tx, uuid, stage string) (string, error) {
 func (s *Store) EventsSince(ctx context.Context, after uint64, limit int) ([]Event, error) {
 	var out []Event
 	err := s.read(func(tx *bolt.Tx) error {
+		shown, err := s.mailShown(ctx, tx)
+		if err != nil {
+			return err
+		}
 		c := tx.Bucket(bEvents).Cursor()
 		for k, _ := c.Seek([]byte(seqKey(after + 1))); k != nil && (limit <= 0 || len(out) < limit); k, _ = c.Next() {
 			var e Event
 			if _, err := get(tx, bEvents, string(k), &e); err != nil {
 				return err
 			}
-			out = append(out, e)
+			if shown(e) {
+				out = append(out, e)
+			}
 		}
 		named(tx, out)
 		return nil
@@ -271,6 +291,12 @@ func (s *Store) Subscribe(ctx context.Context, after uint64) (<-chan Event, erro
 	// Register before reading the backlog, so nothing committed in between
 	// is missed; duplicates are dropped by Seq below.
 	sub := s.hub.add(4096)
+	// Live events are left out as the backlog's are (mailShown).
+	var shown func(Event) bool
+	if err := s.read(func(tx *bolt.Tx) (err error) { shown, err = s.mailShown(ctx, tx); return }); err != nil {
+		s.hub.remove(sub)
+		return nil, err
+	}
 	// The first page is read here so a failing store errs to the caller;
 	// the rest is read page by page as the subscriber takes it.
 	page, err := s.EventsSince(ctx, after, backlogPage)
@@ -284,7 +310,7 @@ func (s *Store) Subscribe(ctx context.Context, after uint64) (<-chan Event, erro
 		defer s.hub.remove(sub)
 		last := after
 		send := func(e Event) bool {
-			if e.Seq <= last {
+			if e.Seq <= last || !shown(e) {
 				return true
 			}
 			select {

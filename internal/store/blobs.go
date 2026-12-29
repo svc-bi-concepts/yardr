@@ -647,6 +647,9 @@ func (s *Store) MailBlob(ctx context.Context, viewer, hash string) (*BlobRef, er
 	if viewer == "" {
 		return nil, fmt.Errorf("file %s: %w", hash, ErrNotFound)
 	}
+	if err := s.read(func(tx *bolt.Tx) error { return s.mayReadMail(ctx, tx, KindUser, viewer, "yardr mail") }); err != nil {
+		return nil, err
+	}
 	name, named, err := s.mailBlobName(hash, func(e Event) bool {
 		return e.Actor == viewer || MailReceiver(e) == viewer
 	})

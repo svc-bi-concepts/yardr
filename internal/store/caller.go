@@ -354,6 +354,12 @@ func (s *Store) CallerOf(ctx context.Context) (CallerKind, error) {
 // command). It runs inside a transaction, so a write asks the same question
 // the socket does and the two cannot disagree about who a bead's agent is.
 func callerIn(tx *bolt.Tx, ctx context.Context) (CallerKind, *Session, error) {
+	return callerNamed(tx, ctx, new(string))
+}
+
+// callerNamed is callerIn that also names, in who, a caller in no pane by
+// the crew member or session it is tied to (strayCaller).
+func callerNamed(tx *bolt.Tx, ctx context.Context, who *string) (CallerKind, *Session, error) {
 	pid := callerOf(ctx)
 	if sess, err := paneSession(tx, pid); err != nil {
 		return CallerPerson, nil, err
@@ -375,7 +381,7 @@ func callerIn(tx *bolt.Tx, ctx context.Context) (CallerKind, *Session, error) {
 			return sessionCaller(sess), sess, nil
 		}
 	}
-	return strayCaller(tx, pid)
+	return strayCaller(tx, pid, who)
 }
 
 // strayCaller is who a caller is whose parents lead to no pane: a process of
@@ -388,7 +394,7 @@ func callerIn(tx *bolt.Tx, ctx context.Context) (CallerKind, *Session, error) {
 // starts). An agent that runs as the operator's own user and means to pass as
 // them can clear its environment and call setsid: only isolation by the OS
 // holds that one.
-func strayCaller(tx *bolt.Tx, pid int) (CallerKind, *Session, error) {
+func strayCaller(tx *bolt.Tx, pid int, who *string) (CallerKind, *Session, error) {
 	st, _ := peer.Describe(pid)
 	env, _ := peer.Env(pid, "HERDR_PANE_ID", "HERDR_SESSION", "YARDR_SESSION", "YARDR_CREW")
 	tied := func(h map[string]any) bool {
@@ -414,7 +420,7 @@ func strayCaller(tx *bolt.Tx, pid int) (CallerKind, *Session, error) {
 	if ok, err := get(tx, bSessions, env["YARDR_SESSION"], named); err != nil {
 		return CallerPerson, nil, err
 	} else if ok && !named.Manual() {
-		kind = sessionCaller(named)
+		kind, *who = sessionCaller(named), sessionActor(named)
 	}
 	return kind, nil, each(tx, bCrew, "", func(_ []byte, r *CrewMember) error {
 		of := tied(r.Handle) || tied(r.Starting) || kind == CallerPerson && r.Name == env["YARDR_CREW"]
@@ -422,7 +428,7 @@ func strayCaller(tx *bolt.Tx, pid int) (CallerKind, *Session, error) {
 			of = of || tied(cs.Handle) || tied(cs.Starting)
 		}
 		if of {
-			kind = CallerCrew
+			kind, *who = CallerCrew, r.Name
 		}
 		return nil
 	})
