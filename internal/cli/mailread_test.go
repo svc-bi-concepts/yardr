@@ -262,29 +262,23 @@ func TestMailIsReadAsThePaneNotTheNamedActor(t *testing.T) {
 			t.Fatalf("the log gave another's reaction: %v", reactions)
 		}
 
-		stream, cancel := context.WithCancel(ctx)
+		// The deadline is the stream's own, since Subscribe itself waits for
+		// a first event.
+		stream, cancel := context.WithTimeout(ctx, testload.Scale(30*time.Second))
 		defer cancel()
 		ch, err := st.Subscribe(stream, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
-		deadline := time.After(testload.Scale(30 * time.Second))
-		for {
-			select {
-			case e, ok := <-ch:
-				if !ok {
-					t.Fatal("the stream ended before the mail after the hidden ones")
-				}
-				text, _ := e.Data["text"].(string)
-				if strings.HasPrefix(text, "for the clerk") {
-					t.Fatalf("the stream gave another's mail: %q", text)
-				}
-				if text == "the last one" {
-					return
-				}
-			case <-deadline:
-				t.Fatal("the stream never reached the mail after the hidden ones")
+		for e := range ch {
+			text, _ := e.Data["text"].(string)
+			if strings.HasPrefix(text, "for the clerk") {
+				t.Fatalf("the stream gave another's mail: %q", text)
+			}
+			if text == "the last one" {
+				return
 			}
 		}
+		t.Fatal("the stream never reached the mail after the hidden ones")
 	})
 }
