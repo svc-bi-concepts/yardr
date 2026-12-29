@@ -101,12 +101,14 @@ func delegationOn(tx *bolt.Tx) (bool, error) {
 // settingSetAsk is the mark a settings set proposal carries: each value of
 // yardmaster_delegation is Askable, so an operator with no terminal sets its
 // step by approving a card (3.1), and so are on and off for ask_defaults and
-// any span for ask_default_min; unsetting any of the three, and every other
-// key, keep settingAsk's mark.
+// any span for ask_default_min, and any size for disk_keep_gb, which an
+// operator who keeps every byte must be able to turn off; unsetting any of
+// the four, and every other key, keep settingAsk's mark.
 func settingSetAsk(key, value string) AskClass {
 	if key == DelegationSetting && slices.Contains(delegationValues, value) ||
 		key == AskDefaultsSetting && checkAskDefaults(value) == nil ||
-		key == AskDefaultMinSetting && checkAskDefaultMin(value) == nil {
+		key == AskDefaultMinSetting && checkAskDefaultMin(value) == nil ||
+		key == DiskKeepGBSetting && checkDiskKeepGB(value) == nil {
 		return Askable
 	}
 	return settingAsk(key)
