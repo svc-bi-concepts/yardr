@@ -8,10 +8,12 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"yardr.dev/yardr/internal/peer"
 	"yardr.dev/yardr/internal/store"
 	"yardr.dev/yardr/internal/storetest"
+	"yardr.dev/yardr/internal/testload"
 )
 
 // A read of mail is the pane's, whatever actor the command names: a bead's
@@ -202,6 +204,87 @@ func TestMailIsReadAsThePaneNotTheNamedActor(t *testing.T) {
 		}
 		if got := unread("yardmaster").Total; got != 0 {
 			t.Fatalf("its own ack left %d unread", got)
+		}
+	})
+	// The files, reactions and prime of another's mail are kept from a pane
+	// too, and leaving mail out of the log drops nothing that follows it.
+	t.Run("what else a pane is kept from", func(t *testing.T) {
+		t.Parallel()
+		st, owned, _, pane := yard(t)
+		ctx := context.Background()
+		blob, err := owned.PutBlob(ctx, []byte("the clerk's file"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := owned.Mail(ctx, "clerk", "for the clerk, a file", "ada", store.BlobFile{Hash: blob.Hash, Name: "a.txt"}); err != nil {
+			t.Fatal(err)
+		}
+		head, err := owned.Head(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := owned.React(ctx, head, "👍", "ada"); err != nil {
+			t.Fatal(err)
+		}
+		// More hidden mail than the stream reads of its backlog at a time.
+		for range 1100 {
+			if err := owned.Mail(ctx, "clerk", "for the clerk, again", "jo"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := owned.Mail(ctx, "yardmaster", "the last one", "jo"); err != nil {
+			t.Fatal(err)
+		}
+		h := map[string]any{}
+		pane(h)
+		if err := owned.CrewStarted(ctx, "yardmaster", h); err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := st.MailBlob(ctx, "clerk", blob.Hash); err == nil || !strings.Contains(err.Error(), "only clerk or the operator") {
+			t.Fatalf("another's file: %v", err)
+		}
+		if _, err := st.CrewPrime(ctx, "clerk"); err == nil || !strings.Contains(err.Error(), "only clerk or the operator") {
+			t.Fatalf("another's prime: %v", err)
+		}
+		// A caller the system cannot identify is nobody, so it reads no mail.
+		if _, _, err := owned.Conversation(store.WithUnknownCaller(ctx), "clerk", "jo", 0, 0, 0); err == nil || !strings.Contains(err.Error(), "a caller the yard cannot name") {
+			t.Fatalf("an unknown caller's read: %v", err)
+		}
+		if _, err := st.CrewPrime(ctx, "yardmaster"); err != nil {
+			t.Fatalf("its own prime: %v", err)
+		}
+		reactions, err := st.EventsOfKind(ctx, "reaction", 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(reactions) != 0 {
+			t.Fatalf("the log gave another's reaction: %v", reactions)
+		}
+
+		stream, cancel := context.WithCancel(ctx)
+		defer cancel()
+		ch, err := st.Subscribe(stream, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.After(testload.Scale(30 * time.Second))
+		for {
+			select {
+			case e, ok := <-ch:
+				if !ok {
+					t.Fatal("the stream ended before the mail after the hidden ones")
+				}
+				text, _ := e.Data["text"].(string)
+				if strings.HasPrefix(text, "for the clerk") {
+					t.Fatalf("the stream gave another's mail: %q", text)
+				}
+				if text == "the last one" {
+					return
+				}
+			case <-deadline:
+				t.Fatal("the stream never reached the mail after the hidden ones")
+			}
 		}
 	})
 }
