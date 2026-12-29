@@ -237,7 +237,7 @@ func (s *Store) PairPeer(ctx context.Context, p Peer, actor string) (*Peer, erro
 }
 
 func (s *Store) pairPeer(p Peer, actor string, data map[string]any) (*Peer, error) {
-	p = Peer{Name: p.Name, Key: p.Key, Enc: p.Enc, URL: p.URL, Calls: p.Calls, Send: []string{PeerPing}, Receive: []string{PeerPing}, AddedAt: now()}
+	p = Peer{Name: p.Name, Key: p.Key, Enc: p.Enc, URL: p.URL, Calls: p.Calls, Send: []string{PeerPing}, Receive: []string{PeerPing}, MailLimit: NewPeerMailLimit, AddedAt: now()}
 	err := s.write(func(w *wtx) error {
 		if err := peerFree(w.Tx, &p); err != nil {
 			return err

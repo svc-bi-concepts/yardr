@@ -513,7 +513,7 @@ func TestPeerAskRateLimit(t *testing.T) {
 	if _, err := y.api.AddUser(y.ctx, "mckean", "jo"); err != nil {
 		t.Fatal(err)
 	}
-	y.allow(t, store.PeerAllow{Receive: []string{"ask", "mail"}, Expose: []string{"mckean", "yardmaster"}})
+	y.allow(t, store.PeerAllow{Receive: []string{"ask", "mail"}, Expose: []string{"mckean", "yardmaster"}, MailLimit: store.PeerMailLimit})
 	since := time.Date(2026, 10, 12, 12, 0, 0, 0, time.UTC)
 	// Half mail, half asks: the hour is one.
 	for i := 0; i < store.PeerMailLimit/2; i++ {

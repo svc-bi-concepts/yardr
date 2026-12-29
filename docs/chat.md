@@ -522,7 +522,8 @@ stdin, and you approve or decline it. The command is one of a fixed list:
 | the command | what it is for | who takes it back |
 |---|---|---|
 | `peer add <name> <invite>` | the yard of the invite linked as the peer: the card names the invited yard, its key and its encryption key (or that the invite carries none, so this yard sends it nothing sealed until the peer is re-linked), and where this yard calls it, `at a public address only` for the invite `peer link` prints, or that this yard never calls it | only the operator, with `peer rm <name>` |
-| `peer allow <peer> --mail-limit <n>` | a link that should take more mail in an hour | anyone, with a lower number |
+| `peer allow <peer> --mail-limit <n>` | a link that should take more mail in an hour; a routine card | anyone, with a lower number |
+| `peer mail-limit <peer>=<n>...`, `<peer>... --limit <n>`, `--all --limit <n>` | several links that should take more mail in an hour, set in one write: the card names each link's number before and after; a routine card | anyone, with the numbers that stood, which the card names |
 | `peer allow <peer> --send <kinds>`, `--receive <kinds>` | what a link may carry each way, of any kind (`ask`, `bead`, `file`, `mail`, `ping`, `thread`): the card names what it carries in and out after the command and before it | anyone where kinds were given, only the operator where they were taken, with the kinds that stood, which the card names |
 | `peer allow <peer> --expose <names>`, `--trust <name>@<peer>=<user>`, `--reach <name>@<peer>=<user>` | who the link shows itself to, whose mail it trusts and whose asks it sends on: the card names each whole, now and proposed | anyone where trust was newly given, only the operator where a trusted name's user moved, with the trust that stood, which the card names |
 | `peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default]` | where the beads a peer sends go: the card names the depot, the flow, the stage they arrive in and who works it (where agents do, work starts on the other yard's text), and what the link has for the depot now; the approval does not install `return-branch`, as the command at a terminal does | only the operator, with the intake that stood, which the card names, or `peer intake <peer> --depot <depot> --none` (anyone's) where none did |
@@ -628,7 +629,6 @@ put to one of the two and the one asked approves it.
 
 ```
 ask 2710 · open · to mckean · asked by yardmaster · 1m ago
-  WEIGHTY · trust: widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now
   Take more mail from airy?
   yardmaster says: airy's yard was refused 4 mails in the last hour: the link takes 30.
   yardmaster says: You write from airy all day, so most of its mail is yours.
@@ -655,8 +655,6 @@ same check the command has when you type it.
 
 ```
 $ yardr bead answer yardr-k3vd 2710 --approve
-  WEIGHTY · trust: widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now
-ask 2710 is weighty (trust): type 2710 to approve it, anything else stops: 2710
 ask 2710, asked by yardmaster: yardr peer allow airy --mail-limit 300
 the link with airy (it calls itself yardr, key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 30 now.
 mckean approved it, and the yard ran it:
@@ -927,9 +925,9 @@ linked yard who is not on its roster has no row: the line above the keys
 counts it with the other mail read in `yardr inbox`.
 
 A [long text](#a-long-text) is split as for a crew member, at 4 KB a mail,
-though one mail to another yard holds 16 KB: a yard takes 30 mails an hour
-from a peer unless [its operator set another
-limit](peers.md#how-much-mail-a-link-takes), and each part is one.
+though one mail to another yard holds 16 KB: a yard takes only so many
+mails an hour from a peer ([how much mail a link
+takes](peers.md#how-much-mail-a-link-takes)), and each part is one.
 
 #### A name trusted as a user of this yard
 

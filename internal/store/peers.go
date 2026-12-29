@@ -143,8 +143,8 @@ type Peer struct {
 	// next question tells the peer, which has no other way to know.
 	Refused map[uint64]Refusal `json:"refused,omitempty"`
 	// MailLimit is how much mail the yard takes from the peer in an hour,
-	// where the operator set it (PeerAllow.MailLimit); 0 on a link that
-	// takes PeerMailLimit. Read it as MailsAnHour.
+	// as the link was made with (NewPeerMailLimit) or the operator set it
+	// (PeerAllow); 0 on one that takes PeerMailLimit. Read it as MailsAnHour.
 	MailLimit int `json:"mail_limit,omitempty"`
 	// Mails counts the mail that came from the peer in the hour that began
 	// at MailSince, and MailLimited says that the hour's refusal is logged
@@ -628,8 +628,8 @@ func (w *wtx) allowPeer(ctx context.Context, name string, ch PeerAllow, actor st
 	}
 	before, change := clonePeer(p), changeList
 	if ch.MailLimit > 0 && ch.MailLimit != p.MailsAnHour() {
-		// The default is kept as no setting, so it is the default's
-		// still should that change.
+		// PeerMailLimit is kept as no setting, which is what a link
+		// that was never set holds.
 		if p.MailLimit = ch.MailLimit; p.MailLimit == PeerMailLimit {
 			p.MailLimit = 0
 		}

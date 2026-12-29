@@ -481,8 +481,9 @@ func anUpdate(calls []string) string {
 
 // peerAllowWeight weighs a peer allow: trust where it adds a kind the link
 // carries either way, exposes someone new, trusts a name new or as another
-// user, sends asks on new or to another user, or raises the mail the link
-// takes. Stopping a kind, and narrowing trust, is routine.
+// user, or sends asks on new or to another user. Stopping a kind, narrowing
+// trust, and the mail the link takes in an hour, up or down, are routine: a
+// number widens neither who is heard nor what they may send.
 func peerAllowWeight(w *wtx, run AskRun) ([]AskWeight, error) {
 	al := peerAllowOf(run.Argv)
 	p, err := loadPeer(w.Tx, al.name)
@@ -490,9 +491,6 @@ func peerAllowWeight(w *wtx, run AskRun) ([]AskWeight, error) {
 		return nil, err
 	}
 	var says []string
-	if has := p.MailsAnHour(); al.hasLimit && al.limit > has {
-		says = append(says, fmt.Sprintf("the link with %s takes %d mails and asks an hour from it, %d now", al.name, al.limit, has))
-	}
 	added := func(have, add, drop []string) []string {
 		return slices.DeleteFunc(changeList(have, add, drop), func(k string) bool { return slices.Contains(have, k) })
 	}

@@ -18,6 +18,7 @@ func peerRuleYard(t *testing.T) *askYard {
 	if _, err := y.AddPeer(y.ctx, Peer{Name: "north", Key: Public(k), Calls: "the-north"}, "mckean"); err != nil {
 		t.Fatal(err)
 	}
+	oldLink(t, y.Store, "north")
 	if _, err := y.PutSource(y.ctx, "talk.yaml", talkFile, "mckean"); err != nil {
 		t.Fatal(err)
 	}

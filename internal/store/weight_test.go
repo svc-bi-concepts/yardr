@@ -142,7 +142,7 @@ calls:
 		run  AskRun
 		want []string
 	}{
-		{name: "peer allow raising the mail limit", run: AskRun{Argv: []string{"peer allow airy --mail-limit 300"}}, want: []string{WeightTrust}},
+		{name: "peer allow raising the mail limit", run: AskRun{Argv: []string{"peer allow airy --mail-limit 300"}}},
 		{name: "peer allow lowering it", run: AskRun{Argv: []string{"peer allow airy --mail-limit 10"}}},
 		{name: "peer allow adding a kind", run: AskRun{Argv: []string{"peer allow airy --receive ask"}}, want: []string{WeightTrust}},
 		{name: "peer allow stopping one", run: AskRun{Argv: []string{"peer allow airy --no-send ask"}}},
@@ -418,10 +418,10 @@ func TestStrongCardApprovesThroughADevice(t *testing.T) {
 
 	for _, c := range []struct {
 		yard, hosted string
-		limit        int
+		kind         string
 	}{
-		{"a plain yard", "false", 300},
-		{"a hosted yard", "true", 400},
+		{"a plain yard", "false", PeerPing},
+		{"a hosted yard", "true", PeerMail},
 	} {
 		// The hosted web asks a strong card a fresh sign-in; a device's
 		// approval is no web's, and the yard being hosted changes nothing
@@ -429,9 +429,9 @@ func TestStrongCardApprovesThroughADevice(t *testing.T) {
 		if err := y.SetSetting(y.ctx, HostedSetting, c.hosted, "mckean"); err != nil {
 			t.Fatal(err)
 		}
-		trust := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit "+itoa(uint64(c.limit))), "yardmaster")
+		trust := y.ask(t, listAsk("mckean", "peer allow airy --receive "+c.kind), "yardmaster")
 		if got := weightClasses(y.asked(t, trust).Ask.Weight); !slices.Equal(got, []string{WeightTrust}) {
-			t.Fatalf("%s: raising the mail limit weighs %v", c.yard, got)
+			t.Fatalf("%s: taking a new kind weighs %v", c.yard, got)
 		}
 		// The weighed refusal holds for a device as for any door: without the
 		// client's word that its person saw the weight, nothing runs and the
@@ -447,8 +447,8 @@ func TestStrongCardApprovesThroughADevice(t *testing.T) {
 		if _, err := y.ApproveAsk(phone, y.bead, trust, "mckean", true, nil, 0); err != nil {
 			t.Fatalf("%s: approving a trust card through a device = %v", c.yard, err)
 		}
-		if got := y.peerOf(t, "airy").MailsAnHour(); got != c.limit {
-			t.Fatalf("%s: the device's approval left the mail limit at %d, want %d", c.yard, got, c.limit)
+		if got := y.peerOf(t, "airy").Receive; !slices.Contains(got, c.kind) {
+			t.Fatalf("%s: the device's approval left the link taking %v, want %s", c.yard, got, c.kind)
 		}
 		if ev := lastAnswer(t, y); Via(ev) != "phone" || Witness(ev) != "" {
 			t.Fatalf("%s: the trust approval's event is via %q witnessed %q, want phone with no witness", c.yard, Via(ev), Witness(ev))
@@ -480,12 +480,12 @@ func TestStrongCardApprovesThroughADevice(t *testing.T) {
 
 	// On the socket both run, and each answer's event is witnessed
 	// terminal, with no device behind it.
-	trust := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit 500"), "yardmaster")
+	trust := y.ask(t, listAsk("mckean", "peer allow airy --receive file"), "yardmaster")
 	if _, err := y.ApproveAsk(y.ctx, y.bead, trust, "mckean", true, nil, 0); err != nil {
 		t.Fatalf("approving the trust card on the socket = %v", err)
 	}
-	if got := y.peerOf(t, "airy").MailsAnHour(); got != 500 {
-		t.Fatalf("the socket approval left the mail limit at %d", got)
+	if got := y.peerOf(t, "airy").Receive; !slices.Contains(got, PeerFile) {
+		t.Fatalf("the socket approval left the link taking %v", got)
 	}
 	if ev := lastAnswer(t, y); Witness(ev) != WitnessTerminal || Via(ev) != "" {
 		t.Fatalf("the trust approval's event is witnessed %q via %q, want terminal with no device", Witness(ev), Via(ev))
@@ -526,7 +526,7 @@ func TestStrongCardApprovesThroughADevice(t *testing.T) {
 
 	// A later event in the same write must not inherit the answer's
 	// witness, even if a future approval path adds work after recording it.
-	followup := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit 600"), "yardmaster")
+	followup := y.ask(t, listAsk("mckean", "peer allow airy --receive ask"), "yardmaster")
 	if err := y.write(func(w *wtx) error {
 		if _, err := w.approveAsk(y.ctx, y.bead, followup, "mckean", true, nil); err != nil {
 			return err
@@ -563,7 +563,7 @@ func TestStrongCardApprovesUnderAFreshSignIn(t *testing.T) {
 	fresh := func(user string, at time.Time) context.Context {
 		return WithFreshWitness(y.ctx, user, at)
 	}
-	trust := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit 300"), "yardmaster")
+	trust := y.ask(t, listAsk("mckean", "peer allow airy --receive ping"), "yardmaster")
 
 	// With no window set, nothing is fresh.
 	wantWindow := "ask " + itoa(trust) + " is weighty (trust): this approval's fresh sign-in is outside the gateway's window, and a weighty card is approved in the hosted web only under one inside it. Nothing ran, and the ask stays open"
@@ -579,22 +579,22 @@ func TestStrongCardApprovesUnderAFreshSignIn(t *testing.T) {
 	if _, err := y.ApproveAsk(fresh("mckean", y.now.Add(-time.Minute)), y.bead, trust, "mckean", true, nil, 0); err != nil {
 		t.Fatalf("approving a strong card under a fresh sign-in = %v", err)
 	}
-	if got := y.peerOf(t, "airy").MailsAnHour(); got != 300 {
-		t.Fatalf("the fresh approval left the mail limit at %d", got)
+	if got := y.peerOf(t, "airy").Receive; !slices.Contains(got, PeerPing) {
+		t.Fatalf("the fresh approval left the link taking %v", got)
 	}
 	if ev := lastAnswer(t, y); Witness(ev) != WitnessFreshSignIn || Via(ev) != "" {
 		t.Fatalf("the fresh approval's event is witnessed %q via %q, want a fresh sign-in with no device", Witness(ev), Via(ev))
 	}
 
 	// At the window's edge the sign-in still counts.
-	edge := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit 400"), "yardmaster")
+	edge := y.ask(t, listAsk("mckean", "peer allow airy --receive mail"), "yardmaster")
 	if _, err := y.ApproveAsk(fresh("mckean", y.now.Add(-15*time.Minute)), y.bead, edge, "mckean", true, nil, 0); err != nil {
 		t.Fatalf("approving at the window's edge = %v", err)
 	}
 
 	// Past it, and ahead of the clock past its skew, the approval is
 	// refused, runs nothing, and leaves the ask open.
-	stale := y.ask(t, listAsk("mckean", "peer allow airy --mail-limit 500"), "yardmaster")
+	stale := y.ask(t, listAsk("mckean", "peer allow airy --receive file"), "yardmaster")
 	wantStale := "ask " + itoa(stale) + " is weighty (trust): this approval's fresh sign-in is outside the gateway's window, and a weighty card is approved in the hosted web only under one inside it. Nothing ran, and the ask stays open"
 	for name, at := range map[string]time.Time{
 		"a minute past the window": y.now.Add(-16 * time.Minute),
@@ -604,8 +604,8 @@ func TestStrongCardApprovesUnderAFreshSignIn(t *testing.T) {
 			t.Fatalf("%s: approving a strong card = %v, want %q", name, err, wantStale)
 		}
 	}
-	if got := y.peerOf(t, "airy").MailsAnHour(); got != 400 {
-		t.Fatalf("a refused approval set the mail limit to %d", got)
+	if got := y.peerOf(t, "airy").Receive; slices.Contains(got, PeerFile) {
+		t.Fatalf("a refused approval left the link taking %v", got)
 	}
 	if r := y.asked(t, stale); r.State != AskOpen {
 		t.Fatalf("the ask is %s after the refusal, want it open", r.State)
@@ -630,8 +630,8 @@ func TestStrongCardApprovesUnderAFreshSignIn(t *testing.T) {
 	if _, err := y.ApproveAsk(phone, y.bead, stale, "mckean", true, nil, 0); err != nil {
 		t.Fatalf("approving a strong card through a device with a witness = %v", err)
 	}
-	if got := y.peerOf(t, "airy").MailsAnHour(); got != 500 {
-		t.Fatalf("the device's approval left the mail limit at %d", got)
+	if got := y.peerOf(t, "airy").Receive; !slices.Contains(got, PeerFile) {
+		t.Fatalf("the device's approval left the link taking %v", got)
 	}
 	if ev := lastAnswer(t, y); Via(ev) != "phone" || Witness(ev) != "" {
 		t.Fatalf("the device's approval is via %q witnessed %q, want phone with no witness", Via(ev), Witness(ev))

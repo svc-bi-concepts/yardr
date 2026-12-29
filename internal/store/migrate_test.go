@@ -2841,6 +2841,8 @@ func TestSchema33NotificationsRemadeHeld(t *testing.T) {
 	must(err)
 	_, err = s.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(k), Calls: "yardr"}, "op")
 	must(err)
+	_, err = s.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "op")
+	must(err)
 	bead, err := s.CreateBead(ctx, store.NewBead{Title: "work"}, "op")
 	must(err)
 	const value = "early-shift"

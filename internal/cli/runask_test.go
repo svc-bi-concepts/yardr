@@ -36,6 +36,9 @@ func runYardCLI(t *testing.T, name, key string) (*cliYard, *store.Bead) {
 	if _, err := y.st.AddPeer(ctx, store.Peer{Name: "airy", Key: key, Calls: "yardr"}, "jo"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := y.st.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "jo"); err != nil {
+		t.Fatal(err)
+	}
 	if err := y.st.PutGroup(ctx, store.Group{Name: "builders", Runner: "exec", Config: map[string]any{"cmd": "true"}}, "jo"); err != nil {
 		t.Fatal(err)
 	}
@@ -234,11 +237,11 @@ func TestBeadAskRunAndApprove(t *testing.T) {
 			"--context", "airy's yard was refused 4 mails in the last hour: the link takes 30.",
 			"--run", command}, more...)...)
 	}
-	out, err := ask("yardmaster", "yardr peer allow --mail-limit=300 airy")
+	out, err := ask("yardmaster", "yardr peer allow --receive=ping airy")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "ask 1 on " + b.ID + " for jo: to approve, yardr peer allow airy --mail-limit 300\n"; out != want {
+	if want := "ask 1 on " + b.ID + " for jo: to approve, yardr peer allow airy --receive ping\n"; out != want {
 		t.Fatalf("bead ask --run printed %q, want %q", out, want)
 	}
 	for _, c := range []struct {
@@ -265,10 +268,10 @@ func TestBeadAskRunAndApprove(t *testing.T) {
 	for _, want := range []string{
 		"  yardmaster says: airy's yard was refused 4 mails in the last hour: the link takes 30.",
 		"  when you approve, the yard runs this as jo, and nothing else:",
-		"      yardr peer allow airy --mail-limit 300",
+		"      yardr peer allow airy --receive ping",
 		"  what the command does: Set which messages a peer link carries and its mail limit",
-		"  the yard says: the link with airy (it calls itself yardr, key " + key[:8] + "…) takes 300 mails and asks an hour from it. It takes 30 now.",
-		"  anyone can take it back: yardr peer allow airy --mail-limit 30",
+		"  the yard says: the link with airy (it calls itself yardr, key " + key[:8] + "…) will carry nothing to it and take ping from it. It carries nothing to it and takes nothing from it now.",
+		"  anyone can take it back: yardr peer allow airy --no-receive ping",
 		"  approve with: yardr bead answer " + b.ID + " 1 --approve",
 	} {
 		if !strings.Contains(shown, want+"\n") {
@@ -297,14 +300,14 @@ func TestBeadAskRunAndApprove(t *testing.T) {
 			t.Fatalf("%s: = %v", what, err)
 		}
 		for _, line := range []string{
-			"  WEIGHTY · trust: widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now\n",
+			"  WEIGHTY · trust: widens who the yard listens to: the link with airy takes ping from it\n",
 			"ask 1 is weighty (trust): type 1 to approve it, anything else stops: ",
 		} {
 			if !strings.Contains(errOut, line) {
 				t.Fatalf("%s: the gate printed %q, want %q", what, errOut, line)
 			}
 		}
-		if p, err := y.st.GetPeer(context.Background(), "airy"); err != nil || p.MailsAnHour() == 300 {
+		if p, err := y.st.GetPeer(context.Background(), "airy"); err != nil || len(p.Receive) != 0 {
 			t.Fatalf("%s: the link took the change: %+v, %v", what, p, err)
 		}
 		if got := askState(context.Background(), y.st, b.ID, 1); got != "open" {
@@ -334,14 +337,15 @@ func TestBeadAskRunAndApprove(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "ask 1, asked by yardmaster: yardr peer allow airy --mail-limit 300\n" +
-		"the link with airy (it calls itself yardr, key " + key[:8] + "…) takes 300 mails and asks an hour from it. It takes 30 now.\n" +
+	want := "ask 1, asked by yardmaster: yardr peer allow airy --receive ping\n" +
+		"the link with airy (it calls itself yardr, key " + key[:8] + "…) will carry nothing to it and take ping from it. It carries nothing to it and takes nothing from it now.\n" +
+		"That adds ping to what it takes from it.\n" +
 		"jo approved it, and the yard ran it:\n" +
-		"peer airy: takes 300 mails and asks an hour, and 19200 files\n"
+		"peer airy: send nothing; receive ping; expose nobody\n"
 	if out != want {
 		t.Fatalf("bead answer --approve printed:\n%s\nwant:\n%s", out, want)
 	}
-	if p, err := y.st.GetPeer(context.Background(), "airy"); err != nil || p.MailsAnHour() != 300 {
+	if p, err := y.st.GetPeer(context.Background(), "airy"); err != nil || !slices.Equal(p.Receive, []string{store.PeerPing}) {
 		t.Fatalf("the link after the approval = %+v, %v", p, err)
 	}
 	if _, err := y.as(t, "jo", "answer", b.ID, "1", "--approve"); err == nil || !strings.Contains(err.Error(), "was approved already") {
@@ -857,6 +861,9 @@ func TestRunListIsTheCLIs(t *testing.T) {
 		},
 		"yardr peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default]": {
 			"peer intake airy --depot web --flow incoming --limit 3 --default",
+		},
+		"yardr peer mail-limit <peer>=<n>... | <peer>... --limit <n> | --all --limit <n>": {
+			"peer mail-limit airy=300", "peer mail-limit airy --limit 300", "peer mail-limit --all --limit 300",
 		},
 		"yardr peer identity <peer> <crew> --source <source> --id <id>": {
 			"peer identity airy mayor --source talk --id U1",

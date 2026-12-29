@@ -559,6 +559,9 @@ func TestActCardRefusesStaleTurnOnInterveningDefer(t *testing.T) {
 		if _, err := y.st.AddPeer(ctx, store.Peer{Name: "north", Key: store.Public(key), URL: "http://north.test"}, "jo"); err != nil {
 			t.Fatal(err)
 		}
+		if _, err := y.st.AllowPeer(ctx, "north", store.PeerAllow{MailLimit: store.PeerMailLimit}, "jo"); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := y.st.PutCrew(ctx, store.CrewMember{Name: "yardmaster", Runner: "herdr"}, "jo"); err != nil {
 			t.Fatal(err)
 		}

@@ -394,6 +394,9 @@ type API interface {
 	GetPeer(ctx context.Context, name string) (*Peer, error)
 	DeletePeer(ctx context.Context, name, actor string) error
 	AllowPeer(ctx context.Context, name string, ch PeerAllow, actor string) (*Peer, error)
+	// SetPeerMailLimits sets how much mail several links take in an hour,
+	// all or none, and answers each one's number before and after.
+	SetPeerMailLimits(ctx context.Context, ch PeerMailLimits, actor string) ([]PeerMailChange, error)
 	RenamePeer(ctx context.Context, name, to, actor string) (*Peer, error)
 	SetPeerURL(ctx context.Context, name, url, actor string) (*Peer, error)
 	SetPeerIntake(ctx context.Context, name string, in *PeerIntake, actor string) (*Peer, error)

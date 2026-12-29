@@ -33,10 +33,16 @@ const (
 	MaxPeerMailBytes = 16 << 10
 	// PeerMailLimit is how much mail a yard takes from one peer within
 	// PeerMailWindow, on a link whose operator set no other (Peer.MailLimit).
-	// What comes after is refused until the window that began with the
-	// first has passed. MaxPeerMailLimit is the most a link may be set to.
+	// It is the number of a link stored with none, which is one made before
+	// new links were stored with NewPeerMailLimit; changing it would raise
+	// every such link on an upgrade, with no operator's word. What comes
+	// after the limit is refused until the window that began with the first
+	// has passed. MaxPeerMailLimit is the most a link may be set to.
 	PeerMailLimit    = 30
 	MaxPeerMailLimit = 10000
+	// NewPeerMailLimit is what a link made now is stored with, so high
+	// that the mail of a yard's own peers is never dropped for its number.
+	NewPeerMailLimit = MaxPeerMailLimit
 	PeerMailWindow   = time.Hour
 	// PeerFileLimit is how many files a yard takes from one peer within the
 	// same window, counted apart from the mail: what a peer whose every

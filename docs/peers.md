@@ -1502,28 +1502,47 @@ mail, with a reason:
 | `not_exposed` | its link exposes nobody of that name to the sender. The reason is the same for a crew member that is not exposed and for a name nobody there has, and lists none |
 | `no_such_crew` | the name is exposed and nobody there has it any more. Removing a crew member or user takes the name off the roster, so this is rare |
 | `too_large` | the text is over 16 KB. The sender refuses that too, before it is queued |
-| `rate_limited` | it has taken as much mail from this peer as [its link takes in an hour](#how-much-mail-a-link-takes), 30 unless its operator set another, within the hour that began with the first. Refused ones count too. The 31st and every later one is refused until that hour has passed, and logs one `peer_message_refused` for all of them. Whoever there the mail was for is told, once in the hour |
+| `rate_limited` | it has taken as much mail from this peer as [its link takes in an hour](#how-much-mail-a-link-takes), 30 or 10000 [by when it was made](#how-much-mail-a-link-takes) unless its operator set another, within the hour that began with the first. Refused ones count too. Every one past it is refused until that hour has passed, and logs one `peer_message_refused` for all of them. Whoever there the mail was for is told, once in the hour |
 | `not_mail` | no text, a sender's name that is none, a body that is no mail |
 
-[Files](#a-file-with-the-mail) are counted in the same hour, apart from the mail: 64 for each mail the link takes, so 1920 from one peer unless its limit is set, and one past that is refused as `rate_limited` with none of it kept.
+[Files](#a-file-with-the-mail) are counted in the same hour, apart from the mail: 64 for each mail the link takes, so 640000 from one peer on a link added now and 1920 on one that takes 30, and one past that is refused as `rate_limited` with none of it kept.
 
 #### How much mail a link takes
 
-A yard takes 30 mails from one peer within the hour that began with the
-first. [Asks](#questions-for-a-person-of-another-yard), their answers,
+A yard takes so many mails from one peer within the hour that began with
+the first. A link added now, by `peer add` or a pairing, takes 10000, the
+most there is. A link added before new links were stored with that number,
+and never set, takes 30 and keeps it until its operator says otherwise: an
+upgrade raises nobody's limit. [Asks](#questions-for-a-person-of-another-yard), their answers,
 [reads of a bead](#reading-the-other-yards-bead) and
-[notes on one](#answering-on-the-other-yards-bead) count in the same 30,
+[notes on one](#answering-on-the-other-yards-bead) count in the same number,
 and so does everything refused. The limit is what stands between a yard and a
-peer that floods it, and 30 is sized for letters between yards. A person
+peer that floods it. 30 is sized for letters between yards, and a person
 who talks with a crew member through a linked yard, and answers its
-questions there, passes it in a busy hour, so the operator sets it per
-link:
+questions there, passes it in a busy hour. What is refused is not kept, and
+raising the limit does not bring it back. The operator sets it per link:
 
 ```sh
 yardr peer allow airy --mail-limit 100
 peer airy: send mail; receive mail; expose yardmaster
 mail: takes 100 mails and asks an hour, and 800 files
 ```
+
+`peer mail-limit` sets several links in one write, all or none: named peers,
+or every peer with `--all`. It prints each link's number before and after
+and the command that puts the old numbers back.
+
+```sh
+yardr peer mail-limit --all --limit 10000
+peer airy: takes 10000 mails and asks an hour, 30 before
+peer north: takes 10000 mails and asks an hour already
+take back: yardr peer mail-limit airy=30
+```
+
+`--all` raises a link its operator had set lower too, so name the peers where
+one is to stay as it is. A crew member proposes the command on one run ask
+(`R: peer mail-limit --all --limit 10000`): the card names every link with
+its number before and after, and one approval sets them all.
 
 A yard that is no peer can only ask [to be linked](#by-address), and what that
 costs is bounded too. A key costs nothing to make, so a stranger with fresh
@@ -1533,9 +1552,11 @@ addresses at one host and 5 are for one key. What a lookup said, a failure too,
 stands for five minutes for that whole address. A key is told of once a day.
 The counts are the server's own and start again when it does.
 
-- **1 to 10000**, and `--mail-limit 30` is the default again. To take more
+- **1 to 10000**. To take more
   than the link does is the operator's; to take less is anyone's, as
-  stopping a kind is. It logs `peer_allowed` with `mail_limit`. A crew
+  stopping a kind is. It logs `peer_allowed` with `mail_limit`. A card that
+  changes limits and nothing else is routine, since it changes how often a
+  peer is heard and not what the link carries or whom it trusts. A crew
   member that wants the link to take more proposes the command for the
   operator to approve, with a run ask (`yardr bead ask <id> -` with the line
   `R: peer allow <peer> --mail-limit <n>`, [chat.md](chat.md#questions-for-you)), and
@@ -1770,7 +1791,7 @@ nobody of an ask it addressed across.
 | `not_exposed` | its link exposes nobody of that name to the sender. The reason is the same for a user that is not exposed and for a name nobody there has, and lists none |
 | `no_such_user` | the name is exposed and no user there has it: crew members have no decisions queue |
 | `too_large` | the body is over the message cap, the carried body over 16 KB, or the ask's question, context and options together over mail's 16 KB |
-| `rate_limited` | it has taken as many mails and asks from this peer as [its link takes in an hour](#how-much-mail-a-link-takes), 30 unless its operator set another, within the hour that began with the first, beside each other. Refused ones count too |
+| `rate_limited` | it has taken as many mails and asks from this peer as [its link takes in an hour](#how-much-mail-a-link-takes), 30 or 10000 [by when it was made](#how-much-mail-a-link-takes) unless its operator set another, within the hour that began with the first, beside each other. Refused ones count too |
 | `not_ask` | no question, a sender's name that is none, a bead that is none, a body that is no ask |
 | `version` | the body's `v` is not one this build knows |
 

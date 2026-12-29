@@ -539,7 +539,7 @@ arrives afterwards is refused. Trust without reach sends nothing. The grant
 goes with the trust it stands on.
 
 --mail-limit <n> is how much mail this yard takes from the peer within an
-hour, counted from the first: ` + strconv.Itoa(store.PeerMailLimit) + ` unless this says otherwise, and at most
+hour, counted from the first: a link added now takes the most unless this says otherwise, at most
 ` + strconv.Itoa(store.MaxPeerMailLimit) + `. Asks, their answers and reads of a bead count with the mail, and so does
 what is refused. What comes after is refused (rate_limited) until the hour
 has passed: the sender's yard says "not delivered", and whoever of this
@@ -578,7 +578,7 @@ what came in the hour.`,
 			}
 			if c.Flags().Changed("mail-limit") && ch.MailLimit < 1 {
 				// 0 is "as it is" to the store, which is not what was typed.
-				return fmt.Errorf("--mail-limit %d: a link takes 1 to %d mails an hour (%d unless set)", ch.MailLimit, store.MaxPeerMailLimit, store.PeerMailLimit)
+				return fmt.Errorf("--mail-limit %d: a link takes 1 to %d mails an hour (%d on a new link)", ch.MailLimit, store.MaxPeerMailLimit, store.NewPeerMailLimit)
 			}
 			st, err := a.store(ctx)
 			if err != nil {
@@ -643,7 +643,7 @@ what came in the hour.`,
 	allow.Flags().StringSliceVar(&noTrust, "no-trust", nil, "<name>@<peer> whose mail no longer counts as a user's")
 	allow.Flags().StringSliceVar(&reach, "reach", nil, "<name>@<peer>=<user>: every ask for that user is also sent to that name of the peer, already trusted as them, and its answer is taken (repeatable)")
 	allow.Flags().StringSliceVar(&noReach, "no-reach", nil, "<name>@<peer> a user's asks are no longer sent to")
-	allow.Flags().IntVar(&ch.MailLimit, "mail-limit", 0, fmt.Sprintf("mails and asks this yard takes from the peer in an hour (%d unless set)", store.PeerMailLimit))
+	allow.Flags().IntVar(&ch.MailLimit, "mail-limit", 0, fmt.Sprintf("mails and asks this yard takes from the peer in an hour (%d on a new link)", store.NewPeerMailLimit))
 
 	var timeout time.Duration
 	ping := &cobra.Command{
@@ -674,7 +674,7 @@ both yards must allow ping both ways.`,
 	}
 	ping.Flags().DurationVar(&timeout, "timeout", 30*time.Second, "how long to wait for the pong")
 
-	cmd.AddCommand(a.pairCmd(), a.peerLinkCmd(), key, invite, add, list, show, rm, rename, set, allow, a.peerIntakeCmd(), a.peerIdentityCmd(), ping, a.peerVerifyCmd())
+	cmd.AddCommand(a.pairCmd(), a.peerLinkCmd(), key, invite, add, list, show, rm, rename, set, allow, a.peerIntakeCmd(), a.peerIdentityCmd(), ping, a.peerVerifyCmd(), a.peerMailLimitCmd())
 	return cmd
 }
 

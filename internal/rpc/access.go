@@ -500,6 +500,7 @@ var Access = map[string]Class{
 	"GetPeer":            Read,
 	"DeletePeer":         Operator,
 	"AllowPeer":          Admin,
+	"SetPeerMailLimits":  Admin,
 	"RenamePeer":         Operator,
 	"SetPeerURL":         Operator,
 	"SetPeerIntake":      Admin,

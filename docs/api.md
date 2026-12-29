@@ -2577,20 +2577,20 @@ POST /call/UserAsks
         "bead_title": "Read the CRM",
         "topic": "",
         "ask": 28,
-        "question": "Take more mail from north?",
+        "question": "Take pings from north?",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -3320,13 +3320,7 @@ POST /call/UserAsks
         "ran": {
           "argv": ["peer", "allow", "north", "--mail-limit", "100"],
           "result": "peer north: takes 100 mails and asks an hour, and 6400 files"
-        },
-        "weight": [
-          {
-            "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 100 mails and asks an hour from it, 30 now"
-          }
-        ]
+        }
       },
       {
         "bead": "yd-crm",
@@ -3683,20 +3677,20 @@ POST /call/UserOpenAsks
         "bead_title": "Read the CRM",
         "topic": "",
         "ask": 28,
-        "question": "Take more mail from north?",
+        "question": "Take pings from north?",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -5125,35 +5119,29 @@ POST /call/Bead
         "ran": {
           "argv": ["peer", "allow", "north", "--mail-limit", "100"],
           "result": "peer north: takes 100 mails and asks an hour, and 6400 files"
-        },
-        "weight": [
-          {
-            "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 100 mails and asks an hour from it, 30 now"
-          }
-        ]
+        }
       },
       {
         "ask": 28,
         "to": "jo",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
-        "question": "Take more mail from north?",
-        "context": ["north's yard was refused 4 mails in the last hour."],
+        "question": "Take pings from north?",
+        "context": ["north's operator wants to check the link."],
         "options": [],
         "state": "open",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "says": ["signalman says: north is a yard we work with."],
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -8384,10 +8372,10 @@ POST /call/ApproveAsk
     "bead": "yd-crm",
     "ask": 28,
     "asker": "yardmaster",
-    "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-    "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-    "result": "peer north: takes 300 mails and asks an hour, and 19200 files",
-    "command": "yardr peer allow north --mail-limit 300"
+    "argv": ["peer", "allow", "north", "--receive", "ping"],
+    "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+    "result": "peer north: send mail; receive ask, mail, ping; expose jo, yardmaster",
+    "command": "yardr peer allow north --receive ping"
   }
 }
 ```

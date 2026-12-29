@@ -274,6 +274,16 @@ var runList = []runCommand{{
 	link:        func(argv []string) ([]string, string) { return []string{argv[2]}, "widen its own link" },
 	commas:      true,
 }, {
+	words:       []string{"peer", "mail-limit"},
+	use:         peerMailLimitUse,
+	description: "Set how much mail several peer links take, in one write",
+	parse:       parsePeerMailLimit,
+	check:       checkPeerMailLimit,
+	card:        (*wtx).peerMailLimitCard,
+	stale:       (*wtx).peerMailLimitStale,
+	run:         runPeerMailLimit,
+	link:        peerMailLimitLink,
+}, {
 	words:       []string{"peer", "intake"},
 	use:         "yardr peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default]",
 	description: "Say where the beads a peer sends go: the depot and the flow",
@@ -850,7 +860,7 @@ func (w *wtx) approveAsk(ctx context.Context, id string, seq uint64, actor strin
 	// a device paired with this yard directly, carries no such mark.
 	if c.link != nil {
 		peers, rule := c.link(argv)
-		if reach := reachOf(ctx); reach != "" && slices.Contains(peers, reach) {
+		if reach := reachOf(ctx); mailLimitReached(peers, reach) {
 			return nil, reachRefusal(seq, reach, actor, rule)
 		}
 	}

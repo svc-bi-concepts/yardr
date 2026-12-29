@@ -41,6 +41,9 @@ func TestPeerReadLimit(t *testing.T) {
 	y := newHomeYard(t)
 	pinClock(t, &y.now)
 	y.threads(t)
+	if _, err := y.AllowPeer(y.ctx, "north", PeerAllow{MailLimit: PeerMailLimit}, "jo"); err != nil {
+		t.Fatal(err)
+	}
 	b, err := y.CreateBead(y.ctx, NewBead{Title: "From north"}, "jo")
 	if err != nil {
 		t.Fatal(err)
