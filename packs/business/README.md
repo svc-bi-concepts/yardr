@@ -33,6 +33,9 @@ as the member of `desk`:
       --bind builders=<kind> --bind reviewers=<kind> \
       --members desk=yardmaster
 
+A yard with no `backlog` yet is asked for its members too, and a delegated run
+refuses whole while a question is open: add `--members backlog=yardmaster`.
+
 `desk` is one group for the whole yard, made by the first apply and kept as it
 stands after that. A yard that has a `desk` of its own for something else, or
 wants this one under another name, gives the line a people group it has whose
