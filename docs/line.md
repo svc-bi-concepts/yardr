@@ -558,7 +558,11 @@ for the test command themselves, so a wrap in the command shares theirs
    the new `tip`, so a landing run again after a hold does not refuse its own
    work; a fix made by hand on a held bead's branch goes back to be reviewed
    like any other. A bead with no `tip`, reported done before one was kept,
-   lands as it is, and the log says so. It then
+   lands as it is, and the log says so. For a bead that came from a linked
+   yard, a branch with no commit over the base is not read as the tip: the
+   `tip` is then the commit of `yard/<sender's id>` as last fetched from, or
+   pushed to, the depot's remote named `overflow`, or `none` where that too
+   holds no commit over the base. It then
    rebases `yard/<bead>` onto the base in the bead's worktree, if the base
    moved; on a conflict it aborts the rebase and asks the flow what it
    allows (`prime --bead --json`) before it moves: the `conflict` outcome

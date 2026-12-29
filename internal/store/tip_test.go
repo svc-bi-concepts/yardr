@@ -143,3 +143,42 @@ func TestMoveBeadKeepsTheBranchTip(t *testing.T) {
 		t.Fatalf("the moved bead is in %s with tip %v, want decide with %s", y.stage(t, b.ID), got, built)
 	}
 }
+
+// A bead that came from a peer may be worked on the sender's branch alone,
+// while its own stays at the base: the done keeps that branch's commit from
+// the overflow remote, or none, never the base. The bead's own branch counts
+// once it holds work.
+func TestDoneOfAPeerBeadKeepsNoBaseTip(t *testing.T) {
+	t.Parallel()
+	repo := gitRepo(t, map[string]string{"README": "x\n"})
+	base := runGit(t, repo, "rev-parse", "main")
+	y := newBeadYard(t)
+	if err := y.api.PutDepot(y.ctx, store.Depot{Name: "web", Path: repo, Base: "main"}, "jo"); err != nil {
+		t.Fatal(err)
+	}
+	putNamed(t, y.api, "rounds", "arrived -> build on done | returned on refused\nbuild -> arrived on done\nreturned terminal\n")
+	if _, err := y.api.SetPeerIntake(y.ctx, "north", &store.PeerIntake{Depot: "web", Flow: "rounds"}, "jo"); err != nil {
+		t.Fatal(err)
+	}
+	y.take(t, beadMsg("b1", "web-k3f9", nil))
+	id := y.arrived(t).ID
+	done := func(want, when string) {
+		t.Helper()
+		if _, err := y.api.Done(y.ctx, id, "done", "", store.Expect{}, "jo"); err != nil {
+			t.Fatalf("done %s: %v", when, err)
+		}
+		if got := beadTip(t, y.api, id); got != want {
+			t.Errorf("%s: tip %v, want %s (base %s)", when, got, want, base)
+		}
+	}
+
+	done("none", "with no branch")
+	runGit(t, repo, "branch", store.Branch(id), base)
+	done("none", "with the bead's branch at the base")
+	runGit(t, repo, "update-ref", "refs/remotes/overflow/yard/web-k3f9", base)
+	done("none", "with the sender's branch at the base too")
+	theirs := runGit(t, repo, "commit-tree", "-p", "main", "-m", "work", "main^{tree}")
+	runGit(t, repo, "update-ref", "refs/remotes/overflow/yard/web-k3f9", theirs)
+	done(theirs, "with the work on the sender's branch")
+	done(moveTo(t, repo, id), "with work on the bead's own branch")
+}
