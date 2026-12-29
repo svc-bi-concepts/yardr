@@ -19,9 +19,14 @@ them puts a card in front of a person:
   members, the yardmaster must be one of them to move a bead on.
 - `decide` and `file` wait in the people group `desk`, whose only member is to
   be the yardmaster. A bead there is a move card for the yardmaster and for no
-  person, and the operator can still move it on by hand (`yardr bead advance`).
-  A `desk` with no members would give anyone that card, and one with
+  person. A `desk` with no members would give anyone that card, and one with
   persons in it would give it to them.
+
+Only a member of `desk` moves a bead on from there, the operator included. An
+operator at a terminal can do it in the yardmaster's name, which is then the
+name the log keeps, or can close the bead:
+
+    yardr bead advance <id> --to <stage> --actor <yardmaster>
 
 ## Applying it
 
