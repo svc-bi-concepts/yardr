@@ -458,6 +458,14 @@ func TestDownsOfFindsTheShellsRunningDownForOneYard(t *testing.T) {
 	}
 }
 
+// goStub stands in for go where a test makes a yard and builds nothing: each
+// program it "builds" logs its runs to $ISOLATED_TEST_LOG.
+const goStub = `#!/bin/sh
+[ "$1" = build ] && [ "$2" = -o ] || exit 2
+printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$(basename "$3")" "$ISOLATED_TEST_LOG" >"$3"
+chmod +x "$3"
+`
+
 // yardr-c3nm: the first run of a file written a moment ago waits behind the
 // machine's other first runs, seconds beside a busy build, and the watchdog of
 // a yard made for an owner that is gone runs alive at once and yardr in its
@@ -467,11 +475,6 @@ func TestDownsOfFindsTheShellsRunningDownForOneYard(t *testing.T) {
 func TestBareRunsWhatItsWatchdogStartsOnce(t *testing.T) {
 	t.Parallel()
 	bin, ran := t.TempDir(), filepath.Join(t.TempDir(), "ran")
-	const goStub = `#!/bin/sh
-[ "$1" = build ] && [ "$2" = -o ] || exit 2
-printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$(basename "$3")" "$ISOLATED_TEST_LOG" >"$3"
-chmod +x "$3"
-`
 	// A stand-in: bare runs go beside forking tests, and Linux refuses to
 	// start a file a fork beside its writing still holds open (ETXTBSY).
 	scripttest.Write(t, filepath.Join(bin, "go"), goStub)
