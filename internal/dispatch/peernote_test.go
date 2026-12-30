@@ -506,20 +506,18 @@ func TestPeerBeadNoteLimit(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
 		name string
-		set  int // what b's link takes from a an hour, 0 for the default
+		set  int // what b's link takes from a an hour
 		want int // the notes b takes
 	}{
-		{"the default", 0, store.PeerMailLimit},
+		{"the limit of a link never set", store.PeerMailLimit, store.PeerMailLimit},
 		{"set below the default", 5, 5},
 		{"set above the default", store.PeerMailLimit + 10, store.PeerMailLimit + 10},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			a, b := readYards(t, true)
 			ctx := context.Background()
-			if c.set > 0 {
-				_, err := b.api.AllowPeer(ctx, "a", store.PeerAllow{MailLimit: c.set}, "jo")
-				must(t, err)
-			}
+			_, err := b.api.AllowPeer(ctx, "a", store.PeerAllow{MailLimit: c.set}, "jo")
+			must(t, err)
 			mine := a.bead(t, "Add the export")
 			a.pass(t)
 			cross(t, a, b)

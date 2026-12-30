@@ -36,6 +36,9 @@ func paneYard(t *testing.T) (*store.Store, *store.Bead) {
 	if _, err := s.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(k)}, "jo"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := s.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "jo"); err != nil {
+		t.Fatal(err)
+	}
 	if err := s.PutDepot(ctx, store.Depot{Name: "yard", Base: "origin/main"}, "jo"); err != nil {
 		t.Fatal(err)
 	}

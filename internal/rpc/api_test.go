@@ -2612,7 +2612,7 @@ func apiStore(t *testing.T) (*store.Store, string) {
 	must(err)
 	_, err = st.AddPeer(ctx, store.Peer{Name: "north", Key: store.Public(key), URL: "http://north.test"}, "jo")
 	must(err)
-	_, err = st.AllowPeer(ctx, "north", store.PeerAllow{Send: []string{store.PeerMail}, Receive: []string{store.PeerMail, store.PeerAsk}, Expose: []string{"jo"}}, "jo")
+	_, err = st.AllowPeer(ctx, "north", store.PeerAllow{Send: []string{store.PeerMail}, Receive: []string{store.PeerMail, store.PeerAsk}, Expose: []string{"jo"}, MailLimit: store.PeerMailLimit}, "jo")
 	must(err)
 	must(st.PeerHeard(ctx, "north", store.Public(key), &store.PeerSays{Understands: []string{store.PeerMail}, Yardr: "v1.4.0",
 		Roster: []store.PeerRosterEntry{{Name: "clerk", Kind: store.RosterCrew, Role: "Keeps the books", Mail: true},
@@ -2802,7 +2802,11 @@ func apiStore(t *testing.T) (*store.Store, string) {
 	}
 	_, err = st.ApproveAsk(ctx, crm.ID, more("100"), "jo", true, nil, 0)
 	must(err)
-	apiRunAsk = more("300")
+	// The one that waits widens what the link takes, so it is weighty, as
+	// the one of a number alone is not.
+	apiRunAsk = ask(crm.ID, store.Ask{Question: "Take pings from north?", To: "jo",
+		Context: []string{"north's operator wants to check the link."},
+		Run:     &store.AskRun{Argv: []string{"peer allow north --receive ping"}}})
 	// And of a row whose change not anyone takes back, the same two.
 	often := func(n string) uint64 {
 		return ask(crm.ID, store.Ask{Question: "May the CRM be called more often?", To: "jo",

@@ -225,9 +225,11 @@ func TestPeerAllowMailLimit(t *testing.T) {
 	nInvite := strings.TrimSpace(north.must(t, "invite", "--url", north.srv.URL))
 	south.must(t, "add", "up-north", nInvite)
 
+	wantText(t, south.must(t, "show", "up-north"), "\n  mail     takes 10000 mails and asks an hour, and 640000 files\n")
+	south.must(t, "allow", "up-north", "--mail-limit", "30")
 	wantText(t, south.must(t, "show", "up-north"), "\n  mail     takes 30 mails and asks an hour, and 1920 files (yardr peer allow up-north --mail-limit <n> sets it)\n")
 	for args, want := range map[string]string{
-		"--mail-limit 0":     "--mail-limit 0: a link takes 1 to 10000 mails an hour (30 unless set)",
+		"--mail-limit 0":     "--mail-limit 0: a link takes 1 to 10000 mails an hour (10000 on a new link)",
 		"--mail-limit 10001": "peer up-north: a link takes 1 to 10000 mails an hour, not 10001",
 	} {
 		if _, err := south.peer(t, append([]string{"allow", "up-north"}, strings.Fields(args)...)...); err == nil || err.Error() != want {
@@ -237,6 +239,32 @@ func TestPeerAllowMailLimit(t *testing.T) {
 	wantText(t, south.must(t, "allow", "up-north", "--mail-limit", "100"), "peer up-north: send nothing; receive nothing; expose nobody\n", "mail: takes 100 mails and asks an hour, and 6400 files\n")
 	wantText(t, south.must(t, "show", "up-north"), "\n  mail     takes 100 mails and asks an hour, and 6400 files\n")
 	if p, err := south.st.GetPeer(context.Background(), "up-north"); err != nil || p.MailLimit != 100 {
+		t.Fatalf("the link = %+v, %v", p, err)
+	}
+}
+
+// yardr peer mail-limit sets several links in one write and prints what
+// stood with the command that puts it back.
+func TestPeerMailLimitCommand(t *testing.T) {
+	t.Parallel()
+	north, south := newCLIYard(t, "north"), newCLIYard(t, "south")
+	cliEnv(t, north, south)
+	south.must(t, "add", "up-north", strings.TrimSpace(north.must(t, "invite", "--url", north.srv.URL)))
+	south.must(t, "allow", "up-north", "--mail-limit", "30")
+
+	wantText(t, south.must(t, "mail-limit", "--all", "--limit", "10000"),
+		"peer up-north: takes 10000 mails and asks an hour, 30 before\n", "take back: yardr peer mail-limit up-north=30\n")
+	wantText(t, south.must(t, "mail-limit", "up-north=30"), "peer up-north: takes 30 mails and asks an hour, 10000 before\n")
+	for args, want := range map[string]string{
+		"up-north nowhere --limit 100": "peer nowhere",
+		"up-north --limit 0":           "--limit 0: a link takes 1 to 10000 mails an hour",
+		"up-north":                     "say how much",
+	} {
+		if _, err := south.peer(t, append([]string{"mail-limit"}, strings.Fields(args)...)...); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("mail-limit %s = %v, want %q in it", args, err, want)
+		}
+	}
+	if p, err := south.st.GetPeer(context.Background(), "up-north"); err != nil || p.MailsAnHour() != 30 {
 		t.Fatalf("the link = %+v, %v", p, err)
 	}
 }

@@ -130,6 +130,9 @@ func TestRunAskIsNotWrittenOrApprovedWhileItsSessionIsStarting(t *testing.T) {
 	if _, err := api.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(k)}, "jo"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := api.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "jo"); err != nil {
+		t.Fatal(err)
+	}
 	seq, err := api.AddAsk(ctx, b.ID, mailLimitAsk(), "yardmaster")
 	if err != nil {
 		t.Fatal(err)

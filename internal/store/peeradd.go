@@ -31,8 +31,9 @@ func (s *Store) AddPeer(ctx context.Context, p Peer, actor string) (*Peer, error
 // links the peer in the write that records its approval: by is then the
 // ask it was approved on, which the event carries.
 func (w *wtx) addPeer(ctx context.Context, p Peer, actor string, by *approvedOn) (*Peer, error) {
-	// A new link carries nothing, whatever the caller holds.
-	p = Peer{Name: p.Name, Key: p.Key, Enc: p.Enc, URL: p.URL, Public: p.Public, Calls: p.Calls, Send: []string{}, Receive: []string{}, AddedAt: now()}
+	// A new link carries nothing, whatever the caller holds, and takes
+	// NewPeerMailLimit of what it is later allowed to.
+	p = Peer{Name: p.Name, Key: p.Key, Enc: p.Enc, URL: p.URL, Public: p.Public, Calls: p.Calls, Send: []string{}, Receive: []string{}, MailLimit: NewPeerMailLimit, AddedAt: now()}
 	if err := w.checkPeerInvite(p.Key); err != nil {
 		return nil, err
 	}

@@ -17,6 +17,10 @@ const askRunList = `  peer add <name> <invite>
       hour; --no-send and --no-receive ride along with a kind that is
       added, and a command that only stops one needs no approval, as one
       that only narrows trust does
+  peer mail-limit <peer>=<n>... | <peer>... --limit <n> | --all --limit <n>
+      several links take that many mails an hour, set in one write: the
+      card names each link's number before and after and is routine; a
+      command that raises none needs no approval
   peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default]
       the beads the peer sends become beads of the depot, pinned to the
       flow, and the card names the depot, the flow, the stage they arrive

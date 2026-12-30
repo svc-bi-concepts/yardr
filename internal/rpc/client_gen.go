@@ -990,6 +990,10 @@ func (c *Client) DeletePeer(ctx context.Context, name, actor string) error {
 func (c *Client) AllowPeer(ctx context.Context, name string, ch store.PeerAllow, actor string) (*store.Peer, error) {
 	return callV[*store.Peer](c, ctx, "AllowPeer", name, ch, actor)
 }
+
+func (c *Client) SetPeerMailLimits(ctx context.Context, ch store.PeerMailLimits, actor string) ([]store.PeerMailChange, error) {
+	return callV[[]store.PeerMailChange](c, ctx, "SetPeerMailLimits", ch, actor)
+}
 func (c *Client) RenamePeer(ctx context.Context, name, to, actor string) (*store.Peer, error) {
 	return callV[*store.Peer](c, ctx, "RenamePeer", name, to, actor)
 }

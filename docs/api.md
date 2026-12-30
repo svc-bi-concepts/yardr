@@ -2577,20 +2577,20 @@ POST /call/UserAsks
         "bead_title": "Read the CRM",
         "topic": "",
         "ask": 28,
-        "question": "Take more mail from north?",
+        "question": "Take pings from north?",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -3320,13 +3320,7 @@ POST /call/UserAsks
         "ran": {
           "argv": ["peer", "allow", "north", "--mail-limit", "100"],
           "result": "peer north: takes 100 mails and asks an hour, and 6400 files"
-        },
-        "weight": [
-          {
-            "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 100 mails and asks an hour from it, 30 now"
-          }
-        ]
+        }
       },
       {
         "bead": "yd-crm",
@@ -3683,20 +3677,20 @@ POST /call/UserOpenAsks
         "bead_title": "Read the CRM",
         "topic": "",
         "ask": 28,
-        "question": "Take more mail from north?",
+        "question": "Take pings from north?",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -5125,35 +5119,29 @@ POST /call/Bead
         "ran": {
           "argv": ["peer", "allow", "north", "--mail-limit", "100"],
           "result": "peer north: takes 100 mails and asks an hour, and 6400 files"
-        },
-        "weight": [
-          {
-            "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 100 mails and asks an hour from it, 30 now"
-          }
-        ]
+        }
       },
       {
         "ask": 28,
         "to": "jo",
         "asker": "yardmaster",
         "since": "2026-10-08T09:30:00Z",
-        "question": "Take more mail from north?",
-        "context": ["north's yard was refused 4 mails in the last hour."],
+        "question": "Take pings from north?",
+        "context": ["north's operator wants to check the link."],
         "options": [],
         "state": "open",
         "turn": 0,
         "run": {
-          "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-          "command": "yardr peer allow north --mail-limit 300",
-          "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-          "back": "yardr peer allow north --mail-limit 100"
+          "argv": ["peer", "allow", "north", "--receive", "ping"],
+          "command": "yardr peer allow north --receive ping",
+          "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+          "back": "yardr peer allow north --no-receive ping"
         },
         "says": ["signalman says: north is a yard we work with."],
         "weight": [
           {
             "class": "trust",
-            "line": "widens who the yard listens to: the link with north takes 300 mails and asks an hour from it, 100 now"
+            "line": "widens who the yard listens to: the link with north takes ping from it"
           }
         ]
       },
@@ -8078,7 +8066,7 @@ yard's line for it and what this card does. A routine card has none.
 | `as-user` | lets calls or words count as a person's | `source grant ... --as <user>`; a secret ask with `secret.as`; `user identity`; a mapping ask, whose picks write a user's identity |
 | `outside` | lets the yard change something outside it | `source grant` of an update call, or of a preset holding one; `source set` of `calls_per_hour` or `updates_per_hour` that raises the updates a caller can make in an hour, the lower of the two; `source set` of `base` or `host`; `connector setup` whose preset grants an update call; `line apply --depot` whose mappings grant an update call or let a crew member open threads |
 | `code` | brings a program the yard will run | a `source add` that replaces a source, whatever it changes; `source add` and `line apply` whose command files are new or differ from the copies that stand; `connector setup`, whose connector's command files it brings whatever stands, or whose preset grants a call that sends a file; a depot line's first install whose plan makes files, groups or crew; `line apply --depot` with a `--bind`, or whose mappings grant a call that sends a file; `crew add`, which starts a new agent on the role its card shows whole; `group add`, which starts sessions of the command or the agent its card shows; a general run card (`--run-word`, `G:`), which runs any command no card fits as typed and so always weighs `code`; a shell card (`--run-shell` and `--run-dir`, or `X:` and `D:`), which runs one `/bin/sh` line as typed and always weighs `code`; a secret ask with `secret.group`, whose values are in the environment of each session of the group |
-| `trust` | widens who the yard listens to | `user add`; `peer allow` adding a kind, raising the mail limit, or exposing, trusting or sending on (`--expose`, `--trust`, `--reach`); `peer add`; `peer set`; `crew set peers=` adding a peer; `hook add`; `crew identity`; `line apply --depot` with `--members` |
+| `trust` | widens who the yard listens to | `user add`; `peer allow` adding a kind, or exposing, trusting or sending on (`--expose`, `--trust`, `--reach`); `peer add`; `peer set`; `crew set peers=` adding a peer; `hook add`; `crew identity`; `line apply --depot` with `--members` |
 | `reads` | widens what a standing grant of read reaches | `source add`, `line apply` or `connector setup` that replaces a declaration with a new or changed read call while someone holds a grant of `read` of it |
 
 A card that narrows (a revoke, a lower limit, a kind taken off a link) is
@@ -8384,10 +8372,10 @@ POST /call/ApproveAsk
     "bead": "yd-crm",
     "ask": 28,
     "asker": "yardmaster",
-    "argv": ["peer", "allow", "north", "--mail-limit", "300"],
-    "does": ["the link with north (key 6lHks9_z…) takes 300 mails and asks an hour from it. It takes 100 now."],
-    "result": "peer north: takes 300 mails and asks an hour, and 19200 files",
-    "command": "yardr peer allow north --mail-limit 300"
+    "argv": ["peer", "allow", "north", "--receive", "ping"],
+    "does": ["the link with north (key 6lHks9_z…) will carry mail to it and take ask, mail, ping from it. It carries mail to it and takes ask, mail from it now.", "That adds ping to what it takes from it."],
+    "result": "peer north: send mail; receive ask, mail, ping; expose jo, yardmaster",
+    "command": "yardr peer allow north --receive ping"
   }
 }
 ```

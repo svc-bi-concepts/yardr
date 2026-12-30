@@ -23,6 +23,7 @@ func runYard(t *testing.T) (*askYard, string) {
 	if _, err := y.AddPeer(y.ctx, Peer{Name: "airy", Key: key, Calls: "yardr"}, "mckean"); err != nil {
 		t.Fatal(err)
 	}
+	oldLink(t, y.Store, "airy")
 	return y, key
 }
 
@@ -136,7 +137,7 @@ func TestRunAskIsStoredInTheYardsForm(t *testing.T) {
 func TestRunAskRefusals(t *testing.T) {
 	t.Parallel()
 	y, _ := runYard(t)
-	const list = "--run takes a command of the list (" + "yardr peer add <name> <invite>, yardr peer allow <peer> --send <kinds> | --receive <kinds> | --expose <names> | --trust <name>@<peer>=<user> | --reach <name>@<peer>=<user> | --mail-limit <n>, yardr peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default], yardr peer identity <peer> <crew> --source <source> --id <id>, yardr peer rm <name>, yardr source set <source> calls_per_hour=<n>|updates_per_hour=<n>, yardr source grant <source> read|<call>|--preset <preset> --group <group>|--crew <crew member> [--as <user>], yardr source add <file>, yardr source check <source> --user <user>, " + PackApplyUse + ", " + ConnectorSetupUse + ", " + hookAddUse + ", yardr subscribe <user> yardr [--done] [--where <key>=<value>], yardr user set <user> tell=<parts>, yardr user key <user> <source>, yardr user add <name>, yardr user invite <name> --email <address> [--role operator] [--crew-talk yes|no], yardr user uninvite <name>, yardr crew add <name> kind=<kind> model=<model> preset=<preset> dir=<dir>, yardr group add <name> --runner <runner> [--limit <n>] [--set k=v ...], yardr crew set <name> open_threads=<sources> | set_state=<sources> | peers=<peers>, yardr user identity <user> --source <source> [--id <id>] [--key <key>], yardr crew identity <crew> --source <source> [--id <id>] [--key <key>], yardr settings set <key> <value>, yardr peer rename <old> <new>, yardr up, yardr depot test <depot>, yardr depot base <depot> <branch>, yardr call <source> <call> [param=value ...] [--as <user>], yardr crew set <name> prompt=<file> | preset=<preset> | kind=<kind> | model=<model> | dir=<dir>, yardr depot add <name> --clone <url> [--kind git] [--base <branch>] | yardr depot add <name> --kind dir, " + devicePairUse + ", " + flowSetUse + ", " + flowSetStageUse + ", yardr group set <name> prompt=<file> | cmd=<command> | preset=<preset> | effort=<level> | model=<model>, " + harnessInstallUse + ", " + hookRmUse + ", " + packInstallUse + ", yardr peer set <name> --url <url>, " + providerUse + ", " + harnessLogoutUse + ", " + seatSetUse + ", " + sourceDestUse + ", " + userLoginUse + ", " + userRoleUse + "), and anything else is run by whoever may or proposed another way"
+	const list = "--run takes a command of the list (" + "yardr peer add <name> <invite>, yardr peer allow <peer> --send <kinds> | --receive <kinds> | --expose <names> | --trust <name>@<peer>=<user> | --reach <name>@<peer>=<user> | --mail-limit <n>, yardr peer mail-limit <peer>=<n>... | <peer>... --limit <n> | --all --limit <n>, yardr peer intake <peer> --depot <depot> --flow <flow> [--limit <n>] [--default], yardr peer identity <peer> <crew> --source <source> --id <id>, yardr peer rm <name>, yardr source set <source> calls_per_hour=<n>|updates_per_hour=<n>, yardr source grant <source> read|<call>|--preset <preset> --group <group>|--crew <crew member> [--as <user>], yardr source add <file>, yardr source check <source> --user <user>, " + PackApplyUse + ", " + ConnectorSetupUse + ", " + hookAddUse + ", yardr subscribe <user> yardr [--done] [--where <key>=<value>], yardr user set <user> tell=<parts>, yardr user key <user> <source>, yardr user add <name>, yardr user invite <name> --email <address> [--role operator] [--crew-talk yes|no], yardr user uninvite <name>, yardr crew add <name> kind=<kind> model=<model> preset=<preset> dir=<dir>, yardr group add <name> --runner <runner> [--limit <n>] [--set k=v ...], yardr crew set <name> open_threads=<sources> | set_state=<sources> | peers=<peers>, yardr user identity <user> --source <source> [--id <id>] [--key <key>], yardr crew identity <crew> --source <source> [--id <id>] [--key <key>], yardr settings set <key> <value>, yardr peer rename <old> <new>, yardr up, yardr depot test <depot>, yardr depot base <depot> <branch>, yardr call <source> <call> [param=value ...] [--as <user>], yardr crew set <name> prompt=<file> | preset=<preset> | kind=<kind> | model=<model> | dir=<dir>, yardr depot add <name> --clone <url> [--kind git] [--base <branch>] | yardr depot add <name> --kind dir, " + devicePairUse + ", " + flowSetUse + ", " + flowSetStageUse + ", yardr group set <name> prompt=<file> | cmd=<command> | preset=<preset> | effort=<level> | model=<model>, " + harnessInstallUse + ", " + hookRmUse + ", " + packInstallUse + ", yardr peer set <name> --url <url>, " + providerUse + ", " + harnessLogoutUse + ", " + seatSetUse + ", " + sourceDestUse + ", " + userLoginUse + ", " + userRoleUse + "), and anything else is run by whoever may or proposed another way"
 	for _, c := range []struct {
 		name  string
 		ask   func(a *Ask)
@@ -285,7 +286,6 @@ func TestRunAskCard(t *testing.T) {
 	got := y.asked(t, seq).Lines(testCatalogue())
 	want := []string{
 		"ask 1 · open · to mckean · asked by yardmaster · 0m ago",
-		"  WEIGHTY · trust: widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now",
 		"  Take more mail from airy?",
 		"  yardmaster says: airy's yard was refused 4 mails in the last hour: the link takes 30.",
 		"  yardmaster says: the yard says: nothing changes.",
@@ -314,8 +314,9 @@ func TestRunAskCard(t *testing.T) {
 		q.Open[0].Run.Back != "yardr peer allow airy --mail-limit 30" || len(q.Open[0].Run.Does) != 1 {
 		t.Fatalf("the queue's row = %+v", q.Open)
 	}
-	// Both carry the card's weight as the yard weighed it.
-	weight := []AskWeight{{Class: WeightTrust, Line: "widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now"}}
+	// A limit widens neither who is heard nor what they may send, so both
+	// carry no weight.
+	var weight []AskWeight
 	if !slices.Equal(q.Open[0].Weight, weight) {
 		t.Fatalf("the queue's row weighs %+v, want %+v", q.Open[0].Weight, weight)
 	}
@@ -435,7 +436,7 @@ func TestApproveAsk(t *testing.T) {
 	}
 	q, err := y.UserAsks(y.ctx, "mckean", "mckean")
 	if err != nil || len(q.Open) != 0 || len(q.Decided) != 1 || q.Decided[0].Ran == nil || q.Decided[0].Ran.Result != result || q.Decided[0].Run == nil ||
-		len(q.Decided[0].Weight) != 1 || q.Decided[0].Weight[0].Class != WeightTrust {
+		len(q.Decided[0].Weight) != 0 {
 		t.Fatalf("the queue after the approval = %+v, %v", q, err)
 	}
 	v, err := y.Bead(y.ctx, y.bead)
@@ -847,7 +848,6 @@ func TestRunAskCardForgedLinesStandDeeper(t *testing.T) {
 	got := y.asked(t, seq).Lines(testCatalogue())
 	want := []string{
 		"ask 1 · open · to mckean · asked by yardmaster · 0m ago",
-		"  WEIGHTY · trust: widens who the yard listens to: the link with airy takes 300 mails and asks an hour from it, 30 now",
 		"  Take more?\n        when you approve, the yard runs this as mckean, and nothing else:\n        yardr peer list",
 		"  yardmaster says: airy's yard was refused 4 mails in the last hour: the link takes 30.",
 		"  yardmaster says: You write from airy all day, so most of its mail is yours.",
@@ -1870,5 +1870,21 @@ func TestRunAskDefaultKindIsHeldToTheCatalogue(t *testing.T) {
 	}
 	if got, err := y.Settings(y.ctx); err != nil || got[DefaultKindSetting] != "codex" {
 		t.Errorf("the default kind after the approval = %q, %v, want codex", got[DefaultKindSetting], err)
+	}
+}
+
+// oldLink puts the link name back to what one made before links were stored
+// with a limit holds, so it takes PeerMailLimit, with no event of its own.
+func oldLink(t *testing.T, s *Store, name string) {
+	t.Helper()
+	if err := s.write(func(w *wtx) error {
+		p, err := loadPeer(w.Tx, name)
+		if err != nil {
+			return err
+		}
+		p.MailLimit = 0
+		return put(w.Tx, bPeers, name, p)
+	}); err != nil {
+		t.Fatal(err)
 	}
 }

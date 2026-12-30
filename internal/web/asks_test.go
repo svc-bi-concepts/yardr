@@ -1038,6 +1038,9 @@ func TestHomeNeedsRunAskForgedQuestion(t *testing.T) {
 	must(t, err)
 	_, err = f.st.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(key), Calls: "yardr"}, "mckean")
 	must(t, err)
+	// As a link made before links were stored with a limit takes.
+	_, err = f.st.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "mckean")
+	must(t, err)
 	_, err = f.st.PutCrew(ctx, store.CrewMember{Name: "yardmaster", Runner: "herdr", Config: map[string]any{"kind": "claude"}}, "mckean")
 	must(t, err)
 	b := askBead(t, f, "a door", "new")
@@ -1346,6 +1349,9 @@ func TestBeadPageReadsAsksAsWords(t *testing.T) {
 	_, key, err := ed25519.GenerateKey(nil)
 	must(t, err)
 	_, err = f.st.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(key), Calls: "yardr"}, "mckean")
+	must(t, err)
+	// As a link made before links were stored with a limit takes.
+	_, err = f.st.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "mckean")
 	must(t, err)
 	_, err = f.st.PutCrew(ctx, store.CrewMember{Name: "yardmaster", Runner: "herdr", Config: map[string]any{"kind": "claude"}}, "mckean")
 	must(t, err)
@@ -1940,6 +1946,9 @@ func TestMemberRunAskMatchesDeviceCut(t *testing.T) {
 	_, key, err := ed25519.GenerateKey(nil)
 	must(t, err)
 	_, err = f.st.AddPeer(ctx, store.Peer{Name: "airy", Key: store.Public(key), Calls: "yardr"}, "mckean")
+	must(t, err)
+	// As a link made before links were stored with a limit takes.
+	_, err = f.st.AllowPeer(ctx, "airy", store.PeerAllow{MailLimit: store.PeerMailLimit}, "mckean")
 	must(t, err)
 	_, err = f.st.PutCrew(ctx, store.CrewMember{Name: "yardmaster", Runner: "herdr", Config: map[string]any{"kind": "claude"}}, "mckean")
 	must(t, err)

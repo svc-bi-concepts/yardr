@@ -123,6 +123,9 @@ func TestPeerMailLimitTellsTheHour(t *testing.T) {
 			a.yardmaster(t, "b")
 			b.yardmaster(t, "a")
 			ctx := context.Background()
+			// As a link made before links were stored with a limit takes.
+			_, err := b.api.AllowPeer(ctx, "a", store.PeerAllow{MailLimit: store.PeerMailLimit}, "jo")
+			must(t, err)
 			for i := 0; i < store.PeerMailLimit+1; i++ {
 				_, err := a.api.MailPeer(ctx, "yardmaster", "b", fmt.Sprintf("letter %d", i+1), "yardmaster")
 				must(t, err)

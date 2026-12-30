@@ -39,7 +39,7 @@ func TestPeerMailLimit(t *testing.T) {
 	if _, err := s.PutCrew(ctx, CrewMember{Name: "yardmaster", Runner: "herdr"}, "jo"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.AllowPeer(ctx, "north", PeerAllow{Receive: []string{PeerMail}, Expose: []string{"yardmaster"}}, "jo"); err != nil {
+	if _, err := s.AllowPeer(ctx, "north", PeerAllow{Receive: []string{PeerMail}, Expose: []string{"yardmaster"}, MailLimit: PeerMailLimit}, "jo"); err != nil {
 		t.Fatal(err)
 	}
 	n := 0
@@ -138,7 +138,7 @@ func TestPeerMailLimitIsToldAndSet(t *testing.T) {
 	if _, err := s.AddUser(ctx, "ada", "jo"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.AllowPeer(ctx, "airy", PeerAllow{Receive: []string{PeerMail, PeerFile}, Expose: []string{"yardmaster", "ada"}}, "jo"); err != nil {
+	if _, err := s.AllowPeer(ctx, "airy", PeerAllow{Receive: []string{PeerMail, PeerFile}, Expose: []string{"yardmaster", "ada"}, MailLimit: PeerMailLimit}, "jo"); err != nil {
 		t.Fatal(err)
 	}
 	n := 0
@@ -316,7 +316,7 @@ func mailLinked(t *testing.T) (a, b *linked, key map[string][]byte) {
 		if _, err := l[0].AddPeer(ctx, Peer{Name: l[1].name, Key: l[1].key, Enc: l[1].encPub}, "jo"); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := l[0].AllowPeer(ctx, l[1].name, PeerAllow{Send: []string{PeerMail}, Receive: []string{PeerMail}, Expose: []string{"mckean"}}, "jo"); err != nil {
+		if _, err := l[0].AllowPeer(ctx, l[1].name, PeerAllow{Send: []string{PeerMail}, Receive: []string{PeerMail}, Expose: []string{"mckean"}, MailLimit: PeerMailLimit}, "jo"); err != nil {
 			t.Fatal(err)
 		}
 	}
