@@ -287,19 +287,9 @@ for its links (yardr peer list).`,
 				return err
 			}
 			user := a.crewSession(showFor)
-			inbox, err := st.InboxFor(c.Context(), r.Name, user, 0)
+			inbox, unread, err := crewShownInbox(c.Context(), st, r, user)
 			if err != nil {
 				return err
-			}
-			// Each conversation's slice, for the session lines below; the
-			// line's own count is the inbox read above when no --for.
-			unread := map[string]int{}
-			for _, u := range r.ConversationUsers() {
-				page, err := st.InboxFor(c.Context(), r.Name, u, 0)
-				if err != nil {
-					return err
-				}
-				unread[u] = page.Total
 			}
 			notes, err := st.Notes(c.Context(), r.Journal)
 			if err != nil {
@@ -324,7 +314,10 @@ for its links (yardr peer list).`,
 				}
 			}
 			mayCall := grantedTo(grants, store.Grantee{Crew: r.Name})
-			out := map[string]any{"crew": r, "inbox": inbox.Total, "journal": notes, "timers": timers}
+			out := map[string]any{"crew": r, "journal": notes, "timers": timers}
+			if inbox != nil {
+				out["inbox"] = inbox.Total
+			}
 			if user != "" {
 				out["session"] = user
 			}
@@ -367,7 +360,7 @@ for its links (yardr peer list).`,
 					if lost && cs.Live() {
 						csState = store.UnknownSince(lostAt)
 					}
-					fmt.Fprintf(w, "  for %s: %s · %s · inbox %d unread\n", u, csState, sessionAgent(cs.Handle), unread[u])
+					fmt.Fprintf(w, "  for %s: %s · %s%s\n", u, csState, sessionAgent(cs.Handle), sliceUnread(unread, u))
 					if cs.ContextAt != nil {
 						fmt.Fprintf(w, "  for %s: context %d%% of %s at %s\n", u, cs.ContextPct, shortWindow(cs.ContextWindow), cs.ContextAt.Local().Format("15:04"))
 					}
@@ -405,11 +398,7 @@ for its links (yardr peer list).`,
 					}
 					fmt.Fprintf(w, "  config %s\n", fmtSets(shown))
 				}
-				if user == "" {
-					fmt.Fprintf(w, "  inbox %d unread · on %s\n", inbox.Total, strings.Join(r.On, ","))
-				} else {
-					fmt.Fprintf(w, "  inbox %d unread for %s · on %s\n", inbox.Total, user, strings.Join(r.On, ","))
-				}
+				fmt.Fprintf(w, "  %s · on %s\n", inboxCount(inbox, user), strings.Join(r.On, ","))
 				if may := r.MayOpen(); len(may) > 0 {
 					fmt.Fprintf(w, "  may open threads in %s\n", strings.Join(may, ", "))
 				}

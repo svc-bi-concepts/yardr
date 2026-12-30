@@ -865,25 +865,6 @@ func (rd *readers) letter(e Event) (Letter, error) {
 	return Letter{Seq: e.Seq, At: e.At, From: e.Actor, To: to, Text: text, Read: read, Reactions: reactions, Timer: timerOf(e), As: SpeaksAs(e), Via: Via(e), On: On(e), Files: EventFiles(e), Answered: answeredSeq(e), AnsweredPreview: answeredPreviewOf(e)}, nil
 }
 
-// mayReadInbox asks whether actor may read or acknowledge (does) the
-// user's inbox (ActReadInbox): the user and operator may. A pane's author
-// is resolved before policy; elsewhere actor is the caller's word. With
-// no actor, older clients read as the user. It returns the resolved reader
-// for acknowledgements, including a pane author's.
-func (s *Store) mayReadInbox(ctx context.Context, tx *bolt.Tx, name, actor, does string) (string, error) {
-	resolved, err := paneAuthor(tx, callerOf(ctx), actor)
-	if err != nil {
-		return "", err
-	}
-	if resolved == "" {
-		resolved = name
-	}
-	if err := s.may(ctx, tx, resolved, ActReadInbox, Object{Kind: KindUser, Name: name, Does: does}); err != nil {
-		return "", err
-	}
-	return resolved, nil
-}
-
 // UserInbox returns the mail to the user name: all that is unread counted,
 // and up to limit shown (0 shows all), the unread first. Only the user
 // reads it, and an operator any user's (mayReadInbox); actor is who reads,
@@ -991,6 +972,9 @@ func (s *Store) AckUserInbox(ctx context.Context, name string, through uint64, a
 func (s *Store) Conversation(ctx context.Context, a, b string, after uint64, limit int, before uint64) ([]Letter, bool, error) {
 	out, more := []Letter{}, false
 	err := s.read(func(tx *bolt.Tx) (err error) {
+		if err := s.mayReadMail(ctx, tx, KindUser, a, "yardr mail --with"); err != nil {
+			return err
+		}
 		if strings.Contains(b, "@") {
 			out, more, err = peerConversation(tx, a, b, after, limit, before)
 			return err

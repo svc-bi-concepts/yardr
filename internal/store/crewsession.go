@@ -447,9 +447,13 @@ func (s *Store) SetContextFor(ctx context.Context, name, user string, pct, windo
 
 // AckInboxFor is AckInbox for one session's slice: acking the line's
 // slice leaves a conversation's unread, and acking a conversation's the
-// line's.
+// line's. An agent's pane acknowledges its own inbox alone (ActReadMail):
+// mail another marks handled is never shown to its owner.
 func (s *Store) AckInboxFor(ctx context.Context, name, user string, through uint64) error {
 	return s.changeCrewSession(name, user, func(w *wtx, r *CrewMember, st *CrewSession) error {
+		if err := s.mayReadMail(ctx, w.Tx, KindCrew, name, "yardr inbox --ack"); err != nil {
+			return err
+		}
 		was := st.Cursor
 		st.Cursor = max(st.Cursor, through)
 		st.Notified = max(st.Notified, st.Cursor)
