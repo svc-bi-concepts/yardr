@@ -182,3 +182,35 @@ func TestDoneOfAPeerBeadKeepsNoBaseTip(t *testing.T) {
 	done(theirs, "with the work on the sender's branch")
 	done(moveTo(t, repo, id), "with work on the bead's own branch")
 }
+
+// A peer bead's branch holds no work where it stands at either base: the
+// commit the sender named, or the depot's own base, which has moved since.
+func TestDoneOfAPeerBeadSkipsBothBases(t *testing.T) {
+	t.Parallel()
+	repo := gitRepo(t, map[string]string{"README": "x\n"})
+	sent := runGit(t, repo, "commit-tree", "-p", "main", "-m", "the sender's base", "main^{tree}")
+	runGit(t, repo, "remote", "add", "origin", "https://example.net/web.git")
+	runGit(t, repo, "update-ref", "refs/remotes/origin/main", "main")
+	y := newBeadYard(t)
+	if err := y.api.PutDepot(y.ctx, store.Depot{Name: "web", Path: repo, Base: "origin/main"}, "jo"); err != nil {
+		t.Fatal(err)
+	}
+	putNamed(t, y.api, "rounds", "arrived -> build on done | returned on refused\nbuild -> arrived on done\nreturned terminal\n")
+	if _, err := y.api.SetPeerIntake(y.ctx, "north", &store.PeerIntake{Depot: "web", Flow: "rounds"}, "jo"); err != nil {
+		t.Fatal(err)
+	}
+	y.take(t, beadMsg("b1", "web-k3f9", func(b map[string]any) {
+		b["git"] = map[string]any{"base": "main", "base_commit": sent, "remote": "https://example.net/web.git"}
+	}))
+	id := y.arrived(t).ID
+	runGit(t, repo, "update-ref", "refs/remotes/origin/main", runGit(t, repo, "commit-tree", "-p", "main", "-m", "moved on", "main^{tree}"))
+	for _, c := range []struct{ at, when string }{{sent, "at the sender's base"}, {"origin/main", "at the depot's base"}} {
+		runGit(t, repo, "branch", "-f", store.Branch(id), c.at)
+		if _, err := y.api.Done(y.ctx, id, "done", "", store.Expect{}, "jo"); err != nil {
+			t.Fatalf("done %s: %v", c.when, err)
+		}
+		if got := beadTip(t, y.api, id); got != "none" {
+			t.Errorf("%s: tip %v, want none", c.when, got)
+		}
+	}
+}

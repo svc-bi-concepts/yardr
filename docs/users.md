@@ -535,7 +535,7 @@ operator has no terminal, each row names the door they have instead.
 | `edge findable` | The general card. A hosted yard in a container cannot be [findable](edge.md#being-findable) at the edge |
 | Upgrading the yard (`upgrade`) | No card. The operator does it on their own machine, the hosting service on a hosted yard |
 | Stopping or removing the yard (`down`, `uninstall`, `daemon`, `server`) | No card, since a carried stop kills the server that carries it. The operator does it on their own machine, the hosting service on a hosted yard |
-| The delegation switch, `ask_defaults` and `ask_default_min` | A `settings set` run card carries their values, and the switch has the hosted web's Config page too. No card unsets `ask_defaults` or `ask_default_min`: set the default, `off` or `1h`, instead |
+| The delegation switch, `ask_defaults`, `ask_default_min` and `disk_keep_gb` | A `settings set` run card carries their values, and the switch has the hosted web's Config page too. No card unsets `ask_defaults`, `ask_default_min` or `disk_keep_gb`: set the default, `off`, `1h` or `30`, instead |
 | Reading every user's timers, `store prune` by hand | Each user reads their own timers, and the daemon prunes |
 
 ### Which door a command takes
