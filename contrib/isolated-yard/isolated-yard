@@ -479,7 +479,7 @@ wrapper() {
 #!/bin/sh
 exec /usr/bin/env -i HOME=$d/h PATH=$d/bin:/usr/bin:/bin:/usr/sbin:/sbin \\
   XDG_CONFIG_HOME=$d/c XDG_STATE_HOME=$d/s YARDR_HOME=$d/y \\
-  TERM=xterm-256color SHELL=/bin/sh LANG=en_US.UTF-8$cfarg$testarg$copilotarg "\$@"
+  TERM=xterm-256color SHELL=/bin/sh LANG=$lang$cfarg$testarg$copilotarg "\$@"
 WRAP
   chmod +x "$d/e"
 }
@@ -531,6 +531,13 @@ build() {
   [ -z "${YARDR_TEST_OWNER:-}" ] || testarg=" YARDR_TEST_OWNER='$YARDR_TEST_OWNER'"
   [ -z "${YARDR_TEST_HOME_CHECK:-}" ] || testarg="$testarg YARDR_TEST_HOME_CHECK='$YARDR_TEST_HOME_CHECK'"
   [ -z "${YARDR_TEST_START_WAIT:-}" ] || testarg="$testarg YARDR_TEST_START_WAIT='$YARDR_TEST_START_WAIT'"
+  # A Linux machine need not have en_US.UTF-8 generated, and a login shell
+  # given a locale that is not there gets a warning from the system's profile
+  # on stdout, ahead of what was asked for. C.UTF-8 needs no generating.
+  lang=en_US.UTF-8
+  if [ "$(uname -s)" = "Linux" ] && ! locale -a 2>/dev/null | grep -qiE '^en_US\.utf-?8$'; then
+    lang=C.UTF-8
+  fi
   wrapper
   if [ -n "$copilot" ]; then
     start_copilot_provider

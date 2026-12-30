@@ -1075,6 +1075,32 @@ func TestLoginShellFindsNothingOfTheMachine(t *testing.T) {
 	}
 }
 
+// D/e names a locale the machine has: the system's profile answers a login
+// shell that is given one it lacks with a warning on stdout. macOS always
+// has en_US.UTF-8, whatever its `locale` lists.
+func TestWrapperLocale(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ name, locales, linux string }{
+		{"en_US is there", "C\nC.utf8\nen_US.utf8\nPOSIX", "en_US.UTF-8"},
+		{"en_US is missing", "C\nC.utf8\nPOSIX", "C.UTF-8"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			bin := t.TempDir()
+			scripttest.Write(t, filepath.Join(bin, "go"), goStub)
+			scripttest.Write(t, filepath.Join(bin, "locale"), "#!/bin/sh\nprintf '"+c.locales+"\\n'\n")
+			d := bareEnv(t, []string{"PATH=" + bin + ":/usr/bin:/bin:/usr/sbin:/sbin", "ISOLATED_TEST_LOG=" + filepath.Join(bin, "ran")})
+			want := c.linux
+			if runtime.GOOS == "darwin" {
+				want = "en_US.UTF-8"
+			}
+			if got := in(t, d, "printenv", "LANG"); strings.TrimSpace(got) != want {
+				t.Errorf("D/e sets LANG=%q, want %q", strings.TrimSpace(got), want)
+			}
+		})
+	}
+}
+
 // TestWrapperEnvironment pins what D/e passes through from the environment
 // that made the yard. Without __CF_USER_TEXT_ENCODING a newly built binary's
 // first run under `codex sandbox` stalls in dyld's initializers, before
