@@ -14,6 +14,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -359,7 +360,7 @@ func generalNever(words []string) error {
 
 // unsetReads are the settings a card sets by value and never unsets
 // (settingSetAsk), each with the value that means the same.
-var unsetReads = map[string]string{AskDefaultsSetting: "off", AskDefaultMinSetting: "1h", DelegationSetting: "off, or mail on a hosted yard"}
+var unsetReads = map[string]string{AskDefaultsSetting: "off", AskDefaultMinSetting: "1h", DiskKeepGBSetting: strconv.Itoa(DefaultDiskKeepGB), DelegationSetting: "off, or mail on a hosted yard"}
 
 // hostingOnly is whether the words cut a yard off its edge, the one door a
 // hosted yard's people have, or name a secret file of a machine they cannot reach.

@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -23,6 +24,14 @@ const DiskKeepGBSetting = "disk_keep_gb"
 // yard's machine grew under load in Oct 2026, so a landing acts long
 // before the disk fills.
 const DefaultDiskKeepGB = 30
+
+// checkDiskKeepGB takes what disk_keep_gb is set to.
+func checkDiskKeepGB(v string) error {
+	if n, err := strconv.Atoi(v); err != nil || n < 0 {
+		return fmt.Errorf("%s %q: a whole number of gigabytes, 0 (off) or more", DiskKeepGBSetting, v)
+	}
+	return nil
+}
 
 // DiskKeepGB is the disk_keep_gb of settings: the gigabytes of free space
 // below which the disk is kept. An unset, unreadable or negative

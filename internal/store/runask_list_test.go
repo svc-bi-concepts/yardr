@@ -1775,7 +1775,7 @@ func TestSettingRunAskClassesAreExplicit(t *testing.T) {
 	if got := settingAsk("new_setting"); got != Alone {
 		t.Errorf("unmarked setting has class %d, want Alone", got)
 	}
-	// A card still sets the values of three Alone keys (settingSetAsk), and
+	// A card still sets the values of four Alone keys (settingSetAsk), and
 	// unsetting one, or a value its check refuses, keeps the key's class.
 	for _, c := range []struct {
 		key, value string
@@ -1784,6 +1784,7 @@ func TestSettingRunAskClassesAreExplicit(t *testing.T) {
 		{DelegationSetting, "timed", Askable}, {DelegationSetting, "", Alone}, {DelegationSetting, "soon", Alone},
 		{AskDefaultsSetting, "on", Askable}, {AskDefaultsSetting, "off", Askable}, {AskDefaultsSetting, "", Alone}, {AskDefaultsSetting, "yes", Alone},
 		{AskDefaultMinSetting, "30m", Askable}, {AskDefaultMinSetting, "1d", Askable}, {AskDefaultMinSetting, "", Alone}, {AskDefaultMinSetting, "0", Alone},
+		{DiskKeepGBSetting, "0", Askable}, {DiskKeepGBSetting, "30", Askable}, {DiskKeepGBSetting, "", Alone}, {DiskKeepGBSetting, "-1", Alone},
 		{NameSetting, "", Askable}, {OperatorSetting, "jo", Alone},
 	} {
 		if got := settingSetAsk(c.key, c.value); got != c.want {
@@ -1922,6 +1923,28 @@ func TestRunAskSettingSetCard(t *testing.T) {
 	if _, err := y.AddAsk(y.ctx, y.bead, listAsk("mckean", "settings set hook_public_url https://[2001:db8::1]:8790"), "yardmaster"); err == nil ||
 		!strings.Contains(err.Error(), `setting hook_public_url is "https://[2001:db8::1]:8790" already, so the command would change nothing`) {
 		t.Fatalf("asking for the value held = %v, want it refused as changing nothing", err)
+	}
+	// disk_keep_gb is set by card: unset, the way back names the size unset
+	// reads as, and held, the size that was held.
+	for _, c := range []struct{ value, does, back string }{
+		{"0", "setting disk_keep_gb becomes 0 (now: unset (default 30)).", "yardr settings set disk_keep_gb 30"},
+		{"50", "setting disk_keep_gb becomes 50 (now: 0).", "yardr settings set disk_keep_gb 0"},
+	} {
+		seq = y.ask(t, listAsk("mckean", "settings set disk_keep_gb "+c.value), "yardmaster")
+		run = y.asked(t, seq).Ask.Run
+		if run.Does[0] != c.does || run.Back != c.back {
+			t.Fatalf("the card says %q and takes back with %q", run.Does[0], run.Back)
+		}
+		if _, err := y.ApproveAsk(y.ctx, y.bead, seq, "mckean", false, nil, 0); err != nil {
+			t.Fatal(err)
+		}
+		settings, err = y.Settings(y.ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if settings[DiskKeepGBSetting] != c.value {
+			t.Fatalf("disk_keep_gb = %q, want %q", settings[DiskKeepGBSetting], c.value)
+		}
 	}
 	// The addresses the servers bind stay the operator's, and no card's.
 	for _, c := range []string{

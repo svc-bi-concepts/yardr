@@ -461,12 +461,7 @@ var KnownSettings = append([]Setting{
 			return nil
 		}},
 	{Key: DiskKeepGBSetting, Help: "the gigabytes of free space on GOCACHE's volume below which a landing keeps the disk before its tests run, and the daemon at most every 10 minutes: it trims entries unused for 90 minutes, rotates GOCACHE at a fresh sibling directory, removes a rotated directory once it has stood aside for 30 minutes, and clears go-build directories in GOTMPDIR older than 3 hours; 0 turns the keeping off; the assembly reads it on every landing and the daemon on every look",
-		Default: strconv.Itoa(DefaultDiskKeepGB), Check: func(v string) error {
-			if n, err := strconv.Atoi(v); err != nil || n < 0 {
-				return fmt.Errorf("%s %q: a whole number of gigabytes, 0 (off) or more", DiskKeepGBSetting, v)
-			}
-			return nil
-		}},
+		Default: strconv.Itoa(DefaultDiskKeepGB), Check: checkDiskKeepGB},
 	{Key: ProviderTermsSetting, Help: "the provider-terms records the hosted Google setup made, one JSON list: each record's provider, the terms page the operator read (terms_url), the date read (read_on) and whether those terms bar creating, training or improving a general model from the data (bars_general_training); written by yardr edge setup-google on the operator's reading alone, and read by the agent gate for hosted Google calls", Check: checkProviderTermsSetting},
 	{Key: GeneralCardsSetting, Help: "whether the yardmaster may file a general run card (true), a yardr command no specific card fits, shown whole and unchecked for the operator to approve, or not (false): on until the operator turns it off in footplate's settings, on the hosted web's Config page or with yardr settings set general_cards false; it never rides a card", Default: "true", Check: checkGeneralCards},
 	{Key: PreviewIdleSetting, Help: "how long a preview may go without a request before the supervisor stops it, such as 4h or 1d; the approval stands, and the next visit starts it again",

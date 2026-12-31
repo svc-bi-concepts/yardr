@@ -178,7 +178,13 @@ func (w *wtx) settingSetCard(argv []string, asking bool) (AskRun, error) {
 		now = "unset (default " + set.Default + ")"
 	}
 	back := runCommandLineWithShellWord([]string{"settings", "set", key}, shellQuote(held))
-	if !has {
+	switch {
+	case has:
+	case key == DiskKeepGBSetting:
+		// No card of the list unsets it, so the way back names the
+		// size unset reads as.
+		back = runCommandLine([]string{"settings", "set", key, set.Default})
+	default:
 		back = runCommandLine([]string{"settings", "set", key, `""`})
 	}
 	does := []string{fmt.Sprintf("setting %s becomes %s (now: %s).", key, value, now)}
